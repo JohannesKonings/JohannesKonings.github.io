@@ -1,5 +1,5 @@
 ---
-title: Set up Grok Bot for read-only AWS operations
+title: Grok Bot for read-only AWS operations
 date: "2026-11-28 12:30:00"
 published: true
 summary: Give Grok Bot read-only access to an AWS account with IAM OIDC. Ask questions in chat, schedule reports with routines, and forward CloudWatch alarms through an EventBridge connection to a Grok Bot webhook.
@@ -66,7 +66,7 @@ aws sts assume-role-with-web-identity \
   --duration-seconds 3600
 ```
 
-The issuer is `https://api.cursor.com`. The audience is `sts.amazonaws.com`. Discovery is `https://api.cursor.com/.well-known/openid-configuration`. [`GrokBotOpsReadOnlySetup`](https://github.com/JohannesKonings/tanstack-aws/blob/main/apps/cdk-account-setup/lib/constructs/GrokBotOpsReadOnlySetup.ts#L80-L96) imports that provider and creates `GrokBotOpsReadOnlyRole` in `AccountSetupStack` (`us-east-1`). The session lasts one hour. Trust is `sts:AssumeRoleWithWebIdentity` with two `StringEquals` conditions: `api.cursor.com:aud` is `sts.amazonaws.com`, and `api.cursor.com:sub` is one exact subject. A wildcard, a question mark, or whitespace fails synthesis. This repository stores that subject in `API_CURSOR_SUB`, in the `envs` secret in `us-east-2`. It is not in the repository.
+The issuer is `https://api.cursor.com`. The audience is `sts.amazonaws.com`. Discovery is `https://api.cursor.com/.well-known/openid-configuration`. [`GrokBotOpsReadOnlySetup`](https://github.com/JohannesKonings/tanstack-aws/blob/main/apps/cdk-account-setup/lib/constructs/GrokBotOpsReadOnlySetup.ts#L80-L96) imports that provider and creates `GrokBotOpsReadOnlyRole` in `AccountSetupStack` (`us-east-1`). The session lasts one hour. Trust is `sts:AssumeRoleWithWebIdentity` with two `StringEquals` conditions: `api.cursor.com:aud` is `sts.amazonaws.com`, and `api.cursor.com:sub` is one exact subject. A wildcard, a question mark, or whitespace fails synthesis. The tanstack-aws deployment reads that subject from `API_CURSOR_SUB` in the `envs` secret in Secrets Manager (`us-east-2`), so the value is not in git.
 
 ```typescript
 this.oidcProvider = OidcProviderNative.fromOidcProviderArn(
