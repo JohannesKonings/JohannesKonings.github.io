@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "be7dd573-e0e2-4dc5-bb27-aca41642508d",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/jaykay/git/JohannesKonings.github.io/.archify/architecture-grok-bot-aws-20261128-140200/candidate.json",
+  "output": "/home/jaykay/git/JohannesKonings.github.io/_posts/2026-11-28-aws-ops-grok-bot-cursor-oidc/grok-bot-aws.html",
+  "specification": {
+    "sha256": "c9731cfbe216158c55d69b877451c85f45c074deee5eec60415eec33a873ca66",
+    "bytes": 5625
+  },
+  "artifact": {
+    "sha256": "f4378d9734c28a526dd1ccf457c51bd815dedffb6cba023bd63696f7a57d3e0c",
+    "bytes": 952899
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Grok Bot with AWS",
+    "locale": "en",
+    "output": "_posts/2026-11-28-aws-ops-grok-bot-cursor-oidc/grok-bot-aws.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/JohannesKonings/tanstack-aws.git",
+      "provider": "github",
+      "revision": "c0a896ae98fd634d7366281e2f9836245172daf7"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "routine",
+      "type": "backend",
+      "label": "Scheduled routine",
+      "sublabel": "report",
+      "href": "routine-report.html",
+      "pos": [40, 36],
+      "size": [184, 72]
+    },
+    {
+      "id": "ask",
+      "type": "external",
+      "label": "Account question",
+      "sublabel": "chat",
+      "href": "ask-account.html",
+      "pos": [40, 140],
+      "size": [184, 72]
+    },
+    {
+      "id": "chat",
+      "type": "external",
+      "label": "Chat report",
+      "sublabel": "no AWS changes",
+      "pos": [40, 244],
+      "size": [184, 72]
+    },
+    {
+      "id": "bot",
+      "type": "backend",
+      "label": "Grok Bot",
+      "sublabel": "shared computer",
+      "pos": [304, 36],
+      "size": [184, 280]
+    },
+    {
+      "id": "oidc",
+      "type": "security",
+      "label": "IAM OIDC",
+      "sublabel": "api.cursor.com",
+      "pos": [584, 244],
+      "size": [184, 72],
+      "sources": [
+        {
+          "path": "apps/cdk-account-setup/lib/app-config.ts",
+          "line": 118,
+          "end_line": 121,
+          "label": "issuer"
+        },
+        {
+          "path": "apps/cdk-account-setup/lib/constructs/GrokBotOpsReadOnlySetup.ts",
+          "line": 86,
+          "end_line": 96,
+          "label": "trust"
+        }
+      ]
+    },
+    {
+      "id": "role",
+      "type": "security",
+      "label": "Read-only role",
+      "sublabel": "us-east-1, 1 hour",
+      "pos": [876, 244],
+      "size": [184, 72],
+      "sources": [
+        {
+          "path": "apps/cdk-account-setup/lib/constructs/GrokBotOpsReadOnlySetup.ts",
+          "line": 86,
+          "end_line": 127,
+          "label": "role policy"
+        }
+      ]
+    },
+    {
+      "id": "apis",
+      "type": "cloud",
+      "label": "AWS read APIs",
+      "sublabel": "describe and list",
+      "pos": [876, 400],
+      "size": [184, 72],
+      "sources": [
+        {
+          "path": "apps/cdk-account-setup/lib/constructs/GrokBotOpsReadOnlySetup.ts",
+          "line": 98,
+          "end_line": 127,
+          "label": "allows and denies"
+        }
+      ]
+    },
+    {
+      "id": "webhook",
+      "type": "backend",
+      "label": "Grok Bot webhook",
+      "sublabel": "POST",
+      "pos": [304, 400],
+      "size": [184, 72],
+      "sources": [
+        {
+          "path": "apps/cdk-account-setup/lib/constructs/GrokBotAlarmForwarding.ts",
+          "line": 42,
+          "end_line": 48,
+          "label": "API destination"
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "messagebus",
+      "label": "EventBridge",
+      "sublabel": "us-east-2",
+      "pos": [584, 400],
+      "size": [184, 72],
+      "sources": [
+        {
+          "path": "apps/cdk-account-setup/lib/constructs/GrokBotAlarmForwarding.ts",
+          "line": 35,
+          "end_line": 49,
+          "label": "connection"
+        }
+      ]
+    },
+    {
+      "id": "alarm",
+      "type": "cloud",
+      "label": "CloudWatch alarm",
+      "sublabel": "state ALARM",
+      "href": "alarm-response.html",
+      "pos": [584, 536],
+      "size": [184, 72],
+      "sources": [
+        {
+          "path": "apps/cdk-account-setup/lib/constructs/GrokBotAlarmForwarding.ts",
+          "line": 59,
+          "end_line": 70,
+          "label": "alarm rule"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AWS account",
+      "wraps": ["alarm", "bridge", "oidc", "role", "apis"]
+    }
+  ],
+  "connections": [
+    { "id": "routine-bot", "from": "routine", "to": "bot", "label": "run" },
+    { "id": "ask-bot", "from": "ask", "to": "bot", "label": "question", "variant": "emphasis" },
+    { "id": "bot-chat", "from": "bot", "to": "chat", "label": "report", "variant": "emphasis" },
+    { "id": "bot-oidc", "from": "bot", "to": "oidc", "label": "mint token", "variant": "security" },
+    {
+      "id": "oidc-role",
+      "from": "oidc",
+      "to": "role",
+      "label": "assume role",
+      "variant": "security"
+    },
+    { "id": "role-apis", "from": "role", "to": "apis", "label": "read" },
+    {
+      "id": "alarm-bridge",
+      "from": "alarm",
+      "to": "bridge",
+      "label": "ALARM",
+      "variant": "emphasis"
+    },
+    { "id": "bridge-hook", "from": "bridge", "to": "webhook", "label": "POST" },
+    { "id": "hook-bot", "from": "webhook", "to": "bot", "label": "invoke" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Three ways in",
+      "items": [
+        "Ask a question in chat",
+        "Run a routine on a schedule",
+        "Forward an alarm through EventBridge to the webhook"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Into AWS",
+      "items": [
+        "IAM OIDC, then one read-only role for one hour",
+        "The role is in us-east-1. Alarms forward only from us-east-2",
+        "Describe and list stay allowed. Secret and data-plane reads are denied"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "One computer",
+      "items": [
+        "Every Grok Bot agent on that computer can use the connection",
+        "The trust policy matches one subject, not one agent",
+        "There is no per-agent limit today, so the role stays read-only"
+      ]
+    }
+  ]
+}

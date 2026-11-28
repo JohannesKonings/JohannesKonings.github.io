@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "4069d477-e618-4f6a-bb48-f6952ef5ee6b",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/tmp/grok-bot-aws-candidates/alarm-response.workflow.json",
+  "output": "/home/jaykay/git/JohannesKonings.github.io/_posts/2026-11-28-aws-ops-grok-bot-cursor-oidc/alarm-response.html",
+  "specification": {
+    "sha256": "5f55de7750f73431f24ded5630365921c7946d3c279cd7f08d500fbb075de389",
+    "bytes": 3584
+  },
+  "artifact": {
+    "sha256": "6f0cb23fa83bc3e966d5d4b2b6c0362bfc6c4ee8db1125b87f27d7e9f4414ed8",
+    "bytes": 931420
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "79e94a3d-5a13-4e85-9330-a8edd8f86f04",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/tmp/grok-bot-aws-candidates/ask-account.workflow.json",
+  "output": "/home/jaykay/git/JohannesKonings.github.io/_posts/2026-11-28-aws-ops-grok-bot-cursor-oidc/ask-account.html",
+  "specification": {
+    "sha256": "7367123dd68b766a36fc68ef2d204cd6dbbbc5f17cb3eeda4c2e4a8aff23b78d",
+    "bytes": 3207
+  },
+  "artifact": {
+    "sha256": "4faa1901ddfa27fd71e2f69100b1588f401e849587a20741796eec2a5eb13c0c",
+    "bytes": 930164
+  }
+}
