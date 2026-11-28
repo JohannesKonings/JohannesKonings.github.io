@@ -6,6 +6,7 @@ import {
 } from "@tanstack/markdown/react";
 import type { MarkdownDocument } from "@tanstack/markdown";
 import { CodeBlock } from "./CodeBlock";
+import { FullscreenImage } from "./FullscreenImage";
 import {
   blogMarkdownParseOptions,
   resolveBlogImageSrc,
@@ -76,15 +77,20 @@ export function createBlogMarkdownComponents(options?: { imageSlug?: string }): 
     pre: PreCodeBlock,
     code: InlineCode,
     details: Details,
-    img: ({ src, alt, ...props }) => (
-      <img
-        {...props}
-        src={options?.imageSlug ? resolveBlogImageSrc(src, options.imageSlug) : src}
-        alt={alt}
-        className="max-w-full h-auto rounded-lg shadow-md mx-auto"
-        loading="lazy"
-      />
-    ),
+    img: ({ src, alt, ...props }) => {
+      const resolvedSrc = options?.imageSlug ? resolveBlogImageSrc(src, options.imageSlug) : src;
+      if (!resolvedSrc) return null;
+
+      return (
+        <FullscreenImage
+          {...props}
+          src={resolvedSrc}
+          alt={alt ?? ""}
+          className="max-w-full h-auto rounded-lg shadow-md mx-auto"
+          loading="lazy"
+        />
+      );
+    },
   };
 }
 

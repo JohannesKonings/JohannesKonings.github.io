@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { useMemo } from "react";
 import { BlogLayout } from "../../components/blog/BlogLayout";
 import { BlogMarkdown } from "../../components/blog/BlogMarkdown";
+import { FullscreenImage } from "../../components/blog/FullscreenImage";
 import { Giscus } from "../../components/Giscus";
 import { TableOfContents } from "../../components/blog/TableOfContents";
 import { RelatedPosts } from "../../components/blog/RelatedPosts";
@@ -135,7 +136,7 @@ function RouteComponent() {
             {post.cover_image && (
               <figure className="mb-8">
                 <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white/80 p-3 shadow-xl dark:border-gray-600/40 dark:bg-gray-800/70">
-                  <img
+                  <FullscreenImage
                     src={post.cover_image}
                     alt={`Cover image for ${post.title}`}
                     className="mx-auto h-auto max-h-[32rem] w-full rounded-xl object-contain"

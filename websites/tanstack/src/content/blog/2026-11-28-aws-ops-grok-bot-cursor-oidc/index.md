@@ -16,15 +16,13 @@ keywords:
   - EventBridge
 ---
 
-Grok Bot can read an AWS account without an access key. One IAM role trusts an OIDC token, and that role cannot change the account. Three uses share it: a question in chat, a report from a routine, and a qualified response when a CloudWatch alarm fires.
+[Grok Bot](https://docs.x.ai/grok-bot/overview) is an agent with a cloud computer. You ask it in chat, and it can run routines on a schedule or from a webhook. This post gives that Bot read-only access to an AWS account, with no access key. One IAM role trusts an OIDC token, and that role cannot change the account. Three uses share it: a question in chat, a report from a routine, and a qualified response when a CloudWatch alarm fires.
 
 ## Ask a question about the account
 
-A question in chat is enough. Grok Bot mints an OIDC token, assumes the read-only role, and answers from describe and list calls. It does not change the account.
+Questions can be raised in chat. Grok Bot assumes the read-only role and can use any read API that role allows.
 
 ![A question in chat, an OIDC token, the read-only role, and an answer.](./ask-account.svg)
-
-A question about the number of Lambda functions in `us-east-2` returned 26: 10 on `nodejs26.x`, 10 on `nodejs24.x`, 3 on `nodejs22.x`, and 3 on `python3.13`. An earlier count was 33. The missing 7 left with a deleted branch stack, the same cleanup described in [Ephemeral stacks, and how to clean them up](https://johanneskonings.dev/blog/2025-06-14-aws-cdk-ephemeral-stacks-cleanup/). Workloads run in `us-east-2`. Global stacks run in `us-east-1`. A service control policy blocks other regions.
 
 ![Grok Bot answering how many Lambda functions are in us-east-2, with a breakdown by runtime.](./4-aws-ops-lambda-question.png)
 
@@ -34,7 +32,7 @@ A routine runs on a schedule, uses the same role, and posts the report in chat. 
 
 ![A scheduled routine, the same OIDC session, and a report posted in chat.](./routine-report.svg)
 
-The report can name what it found and suggest a command or a CDK change. Applying that suggestion stays outside the role.
+A report can be current costs, or a specific metric such as API quotas.
 
 ## React when an alarm is raised
 
@@ -50,7 +48,7 @@ A CloudWatch alarm that enters `ALARM` is posted by an EventBridge connection to
 
 ![Grok Bot reporting a real SFN-Alarm: a Fail-only state machine, started from the console, failed after 38 ms.](./9-aws-ops-real-failure.png)
 
-The three paths together:
+## The three paths together
 
 ![Account questions, scheduled routines, and CloudWatch alarms share one Grok Bot. The bot assumes a read-only role. Alarms return through an EventBridge connection and a webhook.](./grok-bot-aws.svg)
 
@@ -95,7 +93,7 @@ Grok Bot agents share one computer. Any agent on that computer can mint a token 
 
 ### What the role can read
 
-The role has the AWS managed policy `ReadOnlyAccess`, plus two small statements:
+The permissions are on [`GrokBotOpsReadOnlyRole`](https://github.com/JohannesKonings/tanstack-aws/blob/main/apps/cdk-account-setup/lib/constructs/GrokBotOpsReadOnlySetup.ts#L98-L127). The role has the AWS managed policy `ReadOnlyAccess`, plus two small statements:
 
 - Cost Explorer: `ce:Get*`, `ce:Describe*`, and `ce:List*`. Cost Explorer has no resource-level permissions, so those actions use `Resource *`.
 - CloudFormation drift: `cloudformation:DetectStackDrift` and `cloudformation:DetectStackResourceDrift` on stacks in this account. Starting a drift check does not change the stack.
@@ -179,6 +177,7 @@ Grok Bot is the place for a question, a scheduled report, and a chat reply when 
 
 ## Sources
 
+- [Grok Bot](https://docs.x.ai/grok-bot/overview)
 - [`GrokBotOpsReadOnlySetup`](https://github.com/JohannesKonings/tanstack-aws/blob/main/apps/cdk-account-setup/lib/constructs/GrokBotOpsReadOnlySetup.ts)
 - [`GrokBotAlarmForwarding`](https://github.com/JohannesKonings/tanstack-aws/blob/main/apps/cdk-account-setup/lib/constructs/GrokBotAlarmForwarding.ts)
 - [OIDC tokens for cloud agents](https://cursor.com/docs/cloud-agent/identity)

@@ -13733,7 +13733,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if (
             typeof originId !== "string" ||
             !originId ||
-            (direction !== "upstream" && direction !== "downstream") ||
+            (direction !== "upstream" && direction !== "downstream" && direction !== "process") ||
             !Array.isArray(relationships)
           )
             return null;
@@ -13765,7 +13765,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             var current = queue[cursor];
             records.forEach(function (relationship) {
               var next = null;
-              if (direction === "downstream" && relationship.from === current)
+              if (
+                (direction === "process" || direction === "downstream") &&
+                relationship.from === current
+              )
                 next = relationship.to;
               else if (direction === "upstream" && relationship.to === current)
                 next = relationship.from;
@@ -13777,6 +13780,50 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           queue.forEach(function (id) {
             order.push(id);
           });
+
+          if (direction === "process") {
+            var readApis = null;
+            nodes().forEach(function (node) {
+              var nodeId = node.getAttribute("data-node-id");
+              if (
+                Object.prototype.hasOwnProperty.call(depths, nodeId) &&
+                node.getAttribute("data-node-label") === "AWS read APIs"
+              )
+                readApis = nodeId;
+            });
+            if (readApis && readApis !== originId) {
+              var onPath = Object.create(null);
+              var back = [readApis];
+              onPath[readApis] = true;
+              for (var backCursor = 0; backCursor < back.length; backCursor += 1) {
+                var here = back[backCursor];
+                records.forEach(function (relationship) {
+                  if (
+                    relationship.to !== here ||
+                    !Object.prototype.hasOwnProperty.call(depths, relationship.from) ||
+                    onPath[relationship.from]
+                  )
+                    return;
+                  onPath[relationship.from] = true;
+                  back.push(relationship.from);
+                });
+              }
+              records.forEach(function (relationship) {
+                if (
+                  onPath[relationship.from] &&
+                  !onPath[relationship.to] &&
+                  Object.prototype.hasOwnProperty.call(depths, relationship.to)
+                )
+                  onPath[relationship.to] = true;
+              });
+              Object.keys(depths).forEach(function (nodeId) {
+                if (!onPath[nodeId]) delete depths[nodeId];
+              });
+              order = order.filter(function (nodeId) {
+                return onPath[nodeId];
+              });
+            }
+          }
 
           var edgeKeys = [];
           records.forEach(function (relationship) {
@@ -13861,7 +13908,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
         function applyReachability(direction, options) {
           options = options || {};
-          if (activeIds.length !== 1 || (direction !== "upstream" && direction !== "downstream"))
+          if (
+            activeIds.length !== 1 ||
+            (direction !== "upstream" && direction !== "downstream" && direction !== "process")
+          )
             return false;
           if (reachabilityMode === direction && options.toggle !== false) {
             clearReachability({ updateUrl: options.updateUrl !== false });
@@ -13901,18 +13951,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             edge.setAttribute("data-reach-depth", String(Math.max(fromDepth || 0, toDepth || 0)));
           });
           resetReachabilityButtons();
-          var activeButton = direction === "upstream" ? upstreamBtn : downstreamBtn;
-          activeButton.setAttribute("aria-pressed", "true");
           var reachableCount = result.nodeIds.length - 1;
-          var directionLabel = viewerText(
-            direction === "upstream" ? "viewer.passport.upstream" : "viewer.passport.downstream",
-          );
-          reachStatus.textContent = viewerText("viewer.passport.reach.status", {
-            direction: directionLabel,
-            nodes: reachableCount,
-            links: result.edgeKeys.length,
-            hops: result.maxDepth,
-          });
+          if (direction === "process") {
+            reachStatus.textContent =
+              "Whole process · " + reachableCount + " nodes · " + result.edgeKeys.length + " links";
+          } else {
+            var activeButton = direction === "upstream" ? upstreamBtn : downstreamBtn;
+            activeButton.setAttribute("aria-pressed", "true");
+            var directionLabel = viewerText(
+              direction === "upstream" ? "viewer.passport.upstream" : "viewer.passport.downstream",
+            );
+            reachStatus.textContent = viewerText("viewer.passport.reach.status", {
+              direction: directionLabel,
+              nodes: reachableCount,
+              links: result.edgeKeys.length,
+              hops: result.maxDepth,
+            });
+          }
           reachStatus.hidden = false;
           if (Archify.exportMenu && typeof Archify.exportMenu.syncReachShare === "function") {
             Archify.exportMenu.syncReachShare();
@@ -15916,9 +15971,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           options = options || {};
           options.mode = "neighborhood";
           var selected = setMany([id], options);
-          // A focused start continues through every outgoing step, not only the next hop.
+          // A focused node lights the whole connected process, not only the next hop.
           if (selected && activeIds.length === 1 && activeIds[0] === id) {
-            applyReachability("downstream", {
+            applyReachability("process", {
               toggle: false,
               reveal: false,
               updateUrl: options.updateUrl !== false,
@@ -16237,7 +16292,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             } else if (initial) {
               if (
                 set(initial, { updateUrl: false, toggle: false }) &&
-                (reach === "upstream" || reach === "downstream")
+                (reach === "upstream" || reach === "downstream" || reach === "process")
               ) {
                 applyReachability(reach, { updateUrl: false, toggle: false, reveal: false });
               }
@@ -16434,13 +16489,55 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           var related = Object.create(null);
           var seen = {};
           var counts = { out: 0, in: 0, loop: 0 };
+          var depth = Object.create(null);
+          var queue = [id];
           related[id] = true;
+          depth[id] = 0;
+          for (var step = 0; step < queue.length; step += 1) {
+            var current = queue[step];
+            edgeList.forEach(function (edge) {
+              var from = edge.getAttribute("data-edge-from");
+              var to = edge.getAttribute("data-edge-to");
+              if (from !== current || related[to]) return;
+              related[to] = true;
+              depth[to] = depth[current] + 1;
+              queue.push(to);
+            });
+          }
+          var readApis = null;
+          nodeList.forEach(function (node) {
+            var nodeId = node.getAttribute("data-node-id");
+            if (related[nodeId] && node.getAttribute("data-node-label") === "AWS read APIs")
+              readApis = nodeId;
+          });
+          if (readApis && readApis !== id) {
+            var onPath = Object.create(null);
+            var back = [readApis];
+            onPath[readApis] = true;
+            for (var backStep = 0; backStep < back.length; backStep += 1) {
+              var here = back[backStep];
+              edgeList.forEach(function (edge) {
+                var from = edge.getAttribute("data-edge-from");
+                var to = edge.getAttribute("data-edge-to");
+                if (to !== here || !related[from] || onPath[from]) return;
+                onPath[from] = true;
+                back.push(from);
+              });
+            }
+            edgeList.forEach(function (edge) {
+              var from = edge.getAttribute("data-edge-from");
+              var to = edge.getAttribute("data-edge-to");
+              if (onPath[from] && !onPath[to] && related[to]) onPath[to] = true;
+            });
+            related = onPath;
+          }
 
           edgeList.forEach(function (edge) {
             var from = edge.getAttribute("data-edge-from");
             var to = edge.getAttribute("data-edge-to");
-            if (from !== id && to !== id) return;
-            var direction = from === id && to === id ? "loop" : from === id ? "out" : "in";
+            if (!related[from] || !related[to]) return;
+            var direction =
+              from === to ? "loop" : (depth[from] || 0) <= (depth[to] || 0) ? "out" : "in";
             var key =
               edge.getAttribute("data-edge-key") ||
               from + "\u0000" + to + "\u0000" + (edge.getAttribute("data-edge-label") || "");
