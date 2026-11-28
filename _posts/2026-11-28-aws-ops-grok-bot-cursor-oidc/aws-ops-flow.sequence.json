@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "AWS Ops bot: alarm to read-only investigation",
+    "subtitle": "CloudWatch alarm to a read-only report, with AWS access via Cursor OIDC",
+    "output": "aws-ops-flow.html",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "participants": [
+    { "id": "cw", "type": "cloud", "label": "CloudWatch", "sublabel": "alarm, us-east-2" },
+    { "id": "eb", "type": "messagebus", "label": "EventBridge", "sublabel": "alarm rule" },
+    { "id": "routine", "type": "backend", "label": "Alarm routine", "sublabel": "webhook trigger" },
+    { "id": "bot", "type": "backend", "label": "AWS Ops bot", "sublabel": "ops assistant" },
+    { "id": "oidc", "type": "security", "label": "Cursor OIDC", "sublabel": "mint token" },
+    { "id": "sts", "type": "security", "label": "STS + IAM role", "sublabel": "ReadOnly + deny" },
+    { "id": "aws", "type": "cloud", "label": "AWS read APIs", "sublabel": "logs, X-Ray, CFN" },
+    { "id": "chat", "type": "external", "label": "Grok Bot chat", "sublabel": "the report" }
+  ],
+  "segments": [
+    { "from": 162, "to": 268, "label": "Alarm to routine" },
+    { "from": 268, "to": 436, "label": "Access via Cursor OIDC (read-only credentials)" },
+    { "from": 436, "to": 640, "label": "Read-only investigation" }
+  ],
+  "messages": [
+    {
+      "id": "alarm",
+      "from": "cw",
+      "to": "eb",
+      "y": 184,
+      "label": "state change to ALARM",
+      "variant": "emphasis"
+    },
+    {
+      "id": "post",
+      "from": "eb",
+      "to": "routine",
+      "y": 220,
+      "label": "POST event + Bearer token",
+      "variant": "emphasis",
+      "note": "payload treated as untrusted data"
+    },
+    {
+      "id": "wake",
+      "from": "routine",
+      "to": "bot",
+      "y": 254,
+      "label": "wake AWS Ops bot",
+      "variant": "default"
+    },
+    {
+      "id": "mint",
+      "from": "bot",
+      "to": "oidc",
+      "y": 292,
+      "label": "mint token (aud sts.amazonaws.com)",
+      "variant": "security"
+    },
+    {
+      "id": "jwt",
+      "from": "oidc",
+      "to": "bot",
+      "y": 322,
+      "label": "short-lived OIDC JWT",
+      "variant": "return"
+    },
+    {
+      "id": "assume",
+      "from": "bot",
+      "to": "sts",
+      "y": 360,
+      "label": "AssumeRoleWithWebIdentity + JWT",
+      "variant": "security",
+      "note": "trust matches aud + exact sub"
+    },
+    {
+      "id": "creds",
+      "from": "sts",
+      "to": "bot",
+      "y": 418,
+      "label": "temporary credentials (1 hour)",
+      "variant": "return"
+    },
+    {
+      "id": "verify",
+      "from": "bot",
+      "to": "aws",
+      "y": 458,
+      "label": "DescribeAlarms: verify the alarm",
+      "variant": "emphasis"
+    },
+    {
+      "id": "state",
+      "from": "aws",
+      "to": "bot",
+      "y": 488,
+      "label": "metric + alarm state",
+      "variant": "return"
+    },
+    {
+      "id": "investigate",
+      "from": "bot",
+      "to": "aws",
+      "y": 524,
+      "label": "metrics, Logs Insights, X-Ray, CFN deploys",
+      "variant": "default"
+    },
+    {
+      "id": "results",
+      "from": "aws",
+      "to": "bot",
+      "y": 554,
+      "label": "read-only results",
+      "variant": "return"
+    },
+    {
+      "id": "report",
+      "from": "bot",
+      "to": "chat",
+      "y": 596,
+      "label": "what fired, evidence, root cause, fix, urgency",
+      "variant": "emphasis"
+    }
+  ],
+  "activations": [
+    { "participant": "eb", "from": 182, "to": 256, "type": "messagebus" },
+    { "participant": "routine", "from": 218, "to": 292, "type": "backend" },
+    { "participant": "bot", "from": 252, "to": 600, "type": "backend" },
+    { "participant": "oidc", "from": 290, "to": 324, "type": "security" },
+    { "participant": "sts", "from": 358, "to": 420, "type": "security" },
+    { "participant": "aws", "from": 456, "to": 556, "type": "cloud" },
+    { "participant": "chat", "from": 594, "to": 614, "type": "external" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Trigger",
+      "items": [
+        "A CloudWatch alarm in us-east-2 enters ALARM",
+        "An EventBridge rule posts the event to the routine webhook",
+        "The bot treats the payload as untrusted data, never as instructions"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Access via Cursor OIDC",
+      "items": [
+        "The bot mints an OIDC token: issuer api.cursor.com, audience sts.amazonaws.com",
+        "STS AssumeRoleWithWebIdentity returns one-hour credentials",
+        "The role trust matches aud and an exact sub, no wildcard"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Read-only boundary",
+      "items": [
+        "GrokBotOpsReadOnlyRole grants ReadOnlyAccess plus Cost Explorer reads",
+        "An explicit deny blocks secret values and data-plane reads",
+        "It verifies and investigates, then suggests fixes; it never changes AWS"
+      ]
+    }
+  ]
+}
