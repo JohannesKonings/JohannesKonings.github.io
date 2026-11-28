@@ -10,13 +10,15 @@ tags:
   - iam
   - oidc
   - eventbridge
+  - cursor
+  - grokbot
 keywords:
   - Grok Bot
   - IAM OIDC
   - EventBridge
 ---
 
-[Grok Bot](https://docs.x.ai/grok-bot/overview) is an agent with a cloud computer. You ask it in chat, and it can run routines on a schedule or from a webhook. This post gives that Bot read-only access to an AWS account, with no access key. One IAM role trusts an OIDC token, and that role cannot change the account. Three uses share it: a question in chat, a report from a routine, and a qualified response when a CloudWatch alarm fires.
+[Grok Bot](https://docs.x.ai/grok-bot/overview) is an agent with a cloud computer. You ask it in chat, and it can run routines on a schedule or from a webhook. This post gives that Bot read-only access to an AWS account, with no access key. One IAM role trusts an OIDC token, and that role cannot change the account. Three uses share it: a question in chat, a report from a routine, and a written report when a CloudWatch alarm fires.
 
 ## Ask a question about the account
 
@@ -56,7 +58,16 @@ A CloudWatch alarm that enters `ALARM` is posted by an EventBridge connection to
 
 ## Into AWS with IAM OIDC
 
-The bot does not hold an access key. It mints an OIDC token and calls STS:
+The bot does not hold an access key. It mints an OIDC token on the agent machine, then passes that token to STS. The mint is a POST to the local socket, with audience `sts.amazonaws.com`, as documented in [OIDC tokens for cloud agents](https://cursor.com/docs/cloud-agent/identity):
+
+```bash
+curl --unix-socket "${CURSOR_AGENT_SOCKET}" \
+  -H 'Content-Type: application/json' \
+  -d '{"aud":"sts.amazonaws.com"}' \
+  http://cursor-agent/v1/tokens/oidc
+```
+
+The JWT is valid for about 5 minutes. It is only used at assume time. The bot then calls STS, and the one hour is the STS session (`maxSessionDuration` on the role, `--duration-seconds 3600` on the call):
 
 ```bash
 aws sts assume-role-with-web-identity \
@@ -66,7 +77,7 @@ aws sts assume-role-with-web-identity \
   --duration-seconds 3600
 ```
 
-The issuer is `https://api.cursor.com`. The audience is `sts.amazonaws.com`. Discovery is `https://api.cursor.com/.well-known/openid-configuration`. [`GrokBotOpsReadOnlySetup`](https://github.com/JohannesKonings/tanstack-aws/blob/main/apps/cdk-account-setup/lib/constructs/GrokBotOpsReadOnlySetup.ts#L80-L96) imports that provider and creates `GrokBotOpsReadOnlyRole` in `AccountSetupStack` (`us-east-1`). The session lasts one hour. Trust is `sts:AssumeRoleWithWebIdentity` with two `StringEquals` conditions: `api.cursor.com:aud` is `sts.amazonaws.com`, and `api.cursor.com:sub` is one exact subject. A wildcard, a question mark, or whitespace fails synthesis. The tanstack-aws deployment reads that subject from `API_CURSOR_SUB` in the `envs` secret in Secrets Manager (`us-east-2`), so the value is not in git.
+The issuer is `https://api.cursor.com`. The audience is `sts.amazonaws.com`. Discovery is `https://api.cursor.com/.well-known/openid-configuration`. [`GrokBotOpsReadOnlySetup`](https://github.com/JohannesKonings/tanstack-aws/blob/main/apps/cdk-account-setup/lib/constructs/GrokBotOpsReadOnlySetup.ts#L80-L96) imports that provider and creates `GrokBotOpsReadOnlyRole` in `AccountSetupStack` (`us-east-1`). Trust is `sts:AssumeRoleWithWebIdentity` with two `StringEquals` conditions: `api.cursor.com:aud` is `sts.amazonaws.com`, and `api.cursor.com:sub` is one exact subject. A wildcard, a question mark, or whitespace fails synthesis. The tanstack-aws deployment reads that subject from `API_CURSOR_SUB` in the `envs` secret in Secrets Manager (`us-east-2`), so the value is not in git.
 
 ```typescript
 this.oidcProvider = OidcProviderNative.fromOidcProviderArn(
@@ -98,7 +109,7 @@ The permissions are on [`GrokBotOpsReadOnlyRole`](https://github.com/JohannesKon
 - Cost Explorer: `ce:Get*`, `ce:Describe*`, and `ce:List*`. Cost Explorer has no resource-level permissions, so those actions use `Resource *`.
 - CloudFormation drift: `cloudformation:DetectStackDrift` and `cloudformation:DetectStackResourceDrift` on stacks in this account. Starting a drift check does not change the stack.
 
-An explicit deny blocks the reads that would return secret or data-plane values: Secrets Manager secret values, SSM parameter values, `kms:Decrypt`, EC2 passwords, ECR authorization tokens, S3 object bytes, DynamoDB items, the RDS Data API, the Redshift Data API, and Lambda function code and configuration. Describe and list stay allowed, including `secretsmanager:DescribeSecret` and `secretsmanager:ListSecrets`.
+An explicit deny, [`DENY_SECRET_AND_DATA_READS`](https://github.com/JohannesKonings/tanstack-aws/blob/main/apps/cdk-account-setup/lib/constructs/GrokBotOpsReadOnlySetup.ts#L24-L56), blocks the reads that would return secret or data-plane values: Secrets Manager secret values, SSM parameter values, `kms:Decrypt`, EC2 passwords, ECR authorization tokens, S3 object bytes, DynamoDB items, the RDS Data API, the Redshift Data API, and Lambda function code and configuration. Describe and list stay allowed, including `secretsmanager:DescribeSecret` and `secretsmanager:ListSecrets`.
 
 ```typescript
 this.role.addManagedPolicy(ManagedPolicy.fromAwsManagedPolicyName("ReadOnlyAccess"));
@@ -113,13 +124,13 @@ this.role.addToPolicy(
 );
 ```
 
-Log groups that use the default CloudWatch Logs encryption stay readable. A log group encrypted with a customer key needs `kms:Decrypt`, which this role denies. The first call after assuming the role is `DescribeAlarms`, to confirm the credentials and to read the alarm that fired.
+Log groups that use the default CloudWatch Logs encryption stay readable. A log group encrypted with a customer key needs `kms:Decrypt`, which this role denies. The alarm routine's first call after assuming the role is `DescribeAlarms`, to confirm the credentials and to read the alarm that fired.
 
 ## From AWS through EventBridge
 
-[`GrokBotAlarmForwarding`](https://github.com/JohannesKonings/tanstack-aws/blob/main/apps/cdk-account-setup/lib/constructs/GrokBotAlarmForwarding.ts#L35-L78) runs in the workload region, `us-east-2`. CloudWatch publishes the state change on the event bus in the alarm's region, so an alarm in `us-east-1` (a billing alarm, for example) is not forwarded. The rule matches every alarm in the region that enters `ALARM`, not a named list.
+[`GrokBotAlarmForwarding`](https://github.com/JohannesKonings/tanstack-aws/blob/main/apps/cdk-account-setup/lib/constructs/GrokBotAlarmForwarding.ts#L31-L78) runs in the workload region, `us-east-2`. CloudWatch publishes the state change on the event bus in the alarm's region, so an alarm in `us-east-1` (a billing alarm, for example) is not forwarded. The rule matches every alarm in the region that enters `ALARM`, not a named list.
 
-The connection sends `Authorization: Bearer <token>`. The API destination POSTs the event to the webhook. Both values are CloudFormation dynamic references to keys on the `envs` secret. Neither is read at synth time.
+The connection sends `Authorization: Bearer <token>`. EventBridge connections have no native Bearer auth type, so the `Bearer ` prefix is part of the API-key value. The API destination POSTs the event to the webhook. Both values are CloudFormation dynamic references to keys on the `envs` secret. Neither is read at synth time.
 
 | Key                            | Use                                         |
 | ------------------------------ | ------------------------------------------- |
@@ -127,6 +138,10 @@ The connection sends `Authorization: Bearer <token>`. The API destination POSTs 
 | `GROK_BOT_ALARM_WEBHOOK_TOKEN` | Bearer token on the EventBridge connection. |
 
 ```typescript
+const bearerToken = SecretValue.unsafePlainText(
+  `Bearer ${envsSecretValue(GROK_BOT_ALARM_WEBHOOK_TOKEN_KEY)}`,
+);
+
 const connection = new events.Connection(this, "Connection", {
   connectionName: "GrokBotAlarmWebhook",
   authorization: events.Authorization.apiKey("Authorization", bearerToken),
@@ -157,6 +172,8 @@ this.rule = new events.Rule(this, "AlarmRule", {
 });
 ```
 
+![API destination GrokBotAlarmWebhook, the 24 hour retry policy, and the dead-letter queue.](./7-eventbridge-targets.png)
+
 ![Event pattern for rule GrokBotAlarmStateChange: CloudWatch Alarm State Change, state ALARM.](./6-eventbridge-pattern.png)
 
 EventBridge retries for 24 hours (185 attempts), then sends the event to `GrokBotAlarmForwardingDlq`.
@@ -183,5 +200,6 @@ Grok Bot is the place for a question, a scheduled report, and a chat reply when 
 - [OIDC tokens for cloud agents](https://cursor.com/docs/cloud-agent/identity)
 - [CloudWatch investigations](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Investigations.html)
 - [CloudWatch investigations quotas (Amazon AI Operations)](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_limits.html)
-- [AI Operations](https://aws.amazon.com/cloudwatch/features/intelligent-operations/)
+- [API destinations](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html)
+- [AI Operations](https://aws.amazon.com/cloudwatch/features/aiops/)
 - [One CloudWatch alarm for many resources](https://johanneskonings.dev/blog/2025-12-13-cdk-monitor-multiple-resources-using-single-alarm/)
