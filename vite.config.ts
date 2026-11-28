@@ -39,6 +39,7 @@ export default defineWorkspaceConfig({
       "**/.nitro",
       "websites/tanstack/src/routeTree.gen.ts",
       "websites/tanstack/test-results/**",
+      ".agents/skills/archify/**",
     ],
   },
   fmt: {
@@ -60,6 +61,7 @@ export default defineWorkspaceConfig({
       "pnpm-lock.yaml",
       "package-lock.json",
       "yarn.lock",
+      ".agents/skills/archify/**",
     ],
   },
 });
