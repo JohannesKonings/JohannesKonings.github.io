@@ -34,7 +34,7 @@ jobs:
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@v1.21.1
         with:
-          node-version: "24"
+          node-version: "26.13.1"
           cache: true
           run-install: false
       - name: Setup Pages

@@ -37,12 +37,13 @@
     "prepare": "vp config"
   },
   "devDependencies": {
-    "@jaykingson/vite-plus-base": "0.0.3",
+    "@jaykingson/vite-plus-base": "0.0.7",
     "@lhci/cli": "^0.15.1",
     "@types/node": "24.12.0",
     "dependency-cruiser": "^18.5.0",
     "execa": "9.6.1",
     "knip": "5.86.0",
+    "tsrs": "7.1.0-beta.tsrs2",
     "tsx": "4.21.0",
     "typescript": "7.0.2",
     "vite-plus": "catalog:"
@@ -50,16 +51,16 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.9.1",
+      "version": "12.23.0",
       "onFail": "download"
     },
     "runtime": {
       "name": "node",
-      "version": "^24.0.0",
+      "version": "^26.13.1",
       "onFail": "download"
     }
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=26.13.1"
   }
 }
