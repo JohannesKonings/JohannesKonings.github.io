@@ -40,6 +40,9 @@ export default defineWorkspaceConfig({
       "websites/tanstack/src/routeTree.gen.ts",
       "websites/tanstack/test-results/**",
       ".agents/skills/archify/**",
+      // Diagram generator. It imports sharp, which is not an app dependency.
+      // Content sync copies the post directory, so ignore every copy.
+      "**/2026-11-30-tanstack-start-with-aws-lambda-web-functions/architecture.ts",
     ],
   },
   fmt: {
