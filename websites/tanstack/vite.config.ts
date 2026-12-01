@@ -1,5 +1,4 @@
 import { defineVitePlusConfig } from "@jaykingson/vite-plus-base";
-import tsConfigPaths from "vite-tsconfig-paths";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -41,6 +40,9 @@ export default defineVitePlusConfig(({ mode }) => ({
     fs: {
       allow: [".."],
     },
+  },
+  resolve: {
+    tsconfigPaths: true,
   },
   // Serve content directory as static assets for images
   publicDir: "public",
@@ -130,6 +132,5 @@ export default defineVitePlusConfig(({ mode }) => ({
       ],
     }),
     react(),
-    tsConfigPaths(),
   ],
 }));
