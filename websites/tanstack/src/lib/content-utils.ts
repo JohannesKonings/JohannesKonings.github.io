@@ -1,11 +1,15 @@
-import { allPosts } from "content-collections";
+import { allNotes, allPosts } from "content-collections";
 
-// Get all unique tags from published posts
+// Get all unique tags from published posts and notes.
+// Notes link to /blog/tag/$tag, so note-only tags must resolve there too.
 export function getAllTags(): string[] {
   const tags = new Set<string>();
   allPosts
     .filter((post) => post.published)
     .forEach((post) => post.tags.forEach((tag) => tags.add(tag)));
+  allNotes
+    .filter((note) => note.published)
+    .forEach((note) => note.tags.forEach((tag) => tags.add(tag)));
   return Array.from(tags).sort();
 }
 
@@ -22,6 +26,13 @@ export function getAllCategories(): string[] {
 export function getPostsByTag(tag: string) {
   return allPosts
     .filter((post) => post.published && post.tags.includes(tag))
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
+}
+
+// Get notes by tag
+export function getNotesByTag(tag: string) {
+  return allNotes
+    .filter((note) => note.published && note.tags.includes(tag))
     .sort((a, b) => b.date.getTime() - a.date.getTime());
 }
 

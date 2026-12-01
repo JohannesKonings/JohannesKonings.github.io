@@ -13,7 +13,7 @@ tags:
 
 ## Introduction
 
-This post builds on the [AWS CDK Ephemeral Stacks Cleanup](./2025-06-14-aws-cdk-ephemeral-stacks-cleanup) pattern and focuses on permanent environments.  
+This post builds on the [AWS CDK Ephemeral Stacks Cleanup](/blog/2025-06-14-aws-cdk-ephemeral-stacks-cleanup) pattern and focuses on permanent environments.  
 For permanent stacks, the goal is to couple CDK removal policies with CloudFormation deletion protection so critical resources are harder to delete by accident.
 
 ## Mixin

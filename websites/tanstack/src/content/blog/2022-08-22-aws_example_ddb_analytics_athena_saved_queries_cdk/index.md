@@ -12,12 +12,12 @@ tags:
   - cdk
 ---
 
-In [this]({{ site.baseurl }}/aws/2021/08/27/aws_example_ddb_analytics/) post is a example of a Athena query to get the the current data of the DynamoDb table.
+In [this](/blog/2021-08-27-aws_example_ddb_analytics) post is a example of a Athena query to get the the current data of the DynamoDb table.
 
 This post explains how to provide this query with CDK as a saved query in Athena to have the query stored "nearby" the editor and that the query fits to the current deployment regarding the naming of the DB and table.
 Another advantage is to have the query under source control.
 
-This is a extension of [this]({{ site.baseurl }}/aws/2021/10/26/aws_example_ddb_analytics_cdk/) post.
+This is a extension of [this](/blog/2021-10-26-aws_example_ddb_analytics_cdk) post.
 
 The saved queries are stored here in the console:
 
