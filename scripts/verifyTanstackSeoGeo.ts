@@ -1,11 +1,11 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env vpx
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, "..");
-const BUILD_PUBLIC_DIR = path.join(ROOT, "websites/tanstack/.output/public");
+const BUILD_PUBLIC_DIR = path.join(ROOT, "websites/tanstack/dist/client");
 const siteConfig = {
   name: "Johannes Konings",
   baseUrl: "https://johanneskonings.dev",

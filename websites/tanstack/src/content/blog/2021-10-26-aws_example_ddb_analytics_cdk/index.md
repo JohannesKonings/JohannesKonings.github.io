@@ -13,7 +13,7 @@ tags:
   - cdk
 ---
 
-This is the same like described [here]({{ site.baseurl }}/aws/2021/08/27/aws_example_ddb_analytics/), but instead of terraform it's build with [CDK](https://aws.amazon.com/cdk/).
+This is the same like described [here](/blog/2021-08-27-aws_example_ddb_analytics), but instead of terraform it's build with [CDK](https://aws.amazon.com/cdk/).
 
 To bootstrap the project run this command: `cdk init app --language typescript`
 Further information are [here](https://docs.aws.amazon.com/cdk/latest/guide/hello_world.html)
@@ -221,7 +221,7 @@ new athena.CfnWorkGroup(this, "analytics-athena-workgroup", {
 });
 ```
 
-How to anylyze the data see also [here]({{ site.baseurl }}/aws/2021/08/27/aws_example_ddb_analytics/)
+How to anylyze the data see also [here](/blog/2021-08-27-aws_example_ddb_analytics)
 
 ## Cost Alert 💰
 

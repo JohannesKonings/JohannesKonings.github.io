@@ -2,14 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import avatar from "../images/avatar.png";
 import { Fa6BrandsBluesky, MdiGithub, SimpleIconsDevdotto } from "../icons";
-import { Mail, Linkedin } from "lucide-react";
+import { LuLinkedin, LuMail } from "react-icons/lu";
 import { getRecentPosts } from "../lib/content-utils";
 import { BlogPostCard } from "../components/blog/BlogPostCard";
 import { createRouteHead, generateSEOTags } from "../lib/seo";
 import { siteConfig } from "../lib/site";
 
 const SOCIALS = [
-  { href: "mailto:mail@johanneskonings.dev", label: "Email", Icon: Mail },
+  { href: "mailto:mail@johanneskonings.dev", label: "Email", Icon: LuMail },
   {
     href: "https://github.com/JohannesKonings",
     label: "GitHub",
@@ -18,7 +18,7 @@ const SOCIALS = [
   {
     href: "https://www.linkedin.com/in/JohannesKonings/",
     label: "LinkedIn",
-    Icon: Linkedin,
+    Icon: LuLinkedin,
   },
   {
     href: "https://bsky.app/profile/johanneskonings.dev",

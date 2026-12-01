@@ -14,7 +14,7 @@ tags:
   - aws quicksight
 ---
 
-This post is about how to visualize the DynamoDb data changes with Quicksight. It's an extension of [this]({{ site.baseurl }}/aws/2021/08/27/aws_example_ddb_analytics_cdk/) post, which describes how to analyze the data with Athena.
+This post is about how to visualize the DynamoDb data changes with Quicksight. It's an extension of [this](/blog/2021-10-26-aws_example_ddb_analytics_cdk) post, which describes how to analyze the data with Athena.
 The setting for creating the DynamoDb table and putting the data changes to a S3 bucket is the same. Instead of creating an Athena table of the data in the S3 bucket, this data is linked to a data source in Quicksight.
 
 ## Quicksight activation and costs

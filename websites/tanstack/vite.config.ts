@@ -1,7 +1,7 @@
 import { defineVitePlusConfig } from "@jaykingson/vite-plus-base";
-import tsConfigPaths from "vite-tsconfig-paths";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import react from "@vitejs/plugin-react";
 
 import contentCollections from "@content-collections/vite";
 import { cpSync, mkdirSync, rmSync } from "fs";
@@ -40,6 +40,9 @@ export default defineVitePlusConfig(({ mode }) => ({
     fs: {
       allow: [".."],
     },
+  },
+  resolve: {
+    tsconfigPaths: true,
   },
   // Serve content directory as static assets for images
   publicDir: "public",
@@ -104,7 +107,7 @@ export default defineVitePlusConfig(({ mode }) => ({
     tailwindcss(),
     syncContentPlugin(),
     contentCollections(),
-    // TanStack Start includes its own React plugin — no separate @vitejs/plugin-react needed
+    // Start must run before the React plugin. Dev mode needs its refresh runtime.
     tanstackStart({
       prerender: {
         enabled: true,
@@ -128,6 +131,6 @@ export default defineVitePlusConfig(({ mode }) => ({
         },
       ],
     }),
-    tsConfigPaths(),
+    react(),
   ],
 }));

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, it } from "vite-plus/test";
+import { expect } from "../../test/expect";
 import { FullscreenImage } from "./FullscreenImage";
 
 describe("FullscreenImage", () => {

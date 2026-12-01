@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ImgHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { LuX } from "react-icons/lu";
 
 type FullscreenImageProps = ImgHTMLAttributes<HTMLImageElement> & {
   src: string;
@@ -77,7 +77,7 @@ export function FullscreenImage({
                 className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
                 onClick={() => setOpen(false)}
               >
-                <X className="h-5 w-5" aria-hidden="true" />
+                <LuX className="h-5 w-5" aria-hidden="true" />
               </button>
               <img src={src} alt={alt} className="max-h-full max-w-full object-contain" />
             </div>,

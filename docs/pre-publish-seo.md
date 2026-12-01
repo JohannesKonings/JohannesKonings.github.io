@@ -8,12 +8,12 @@ check before publishing a post and fix what it reports.
 
 ```sh
 # one post
-vp exec tsx scripts/checkSeo.ts <slug>
+vpx scripts/checkSeo.ts <slug>
 # or
 vp run check:seo <slug>
 
 # every post
-vp exec tsx scripts/checkSeo.ts --all
+vpx scripts/checkSeo.ts --all
 ```
 
 `<slug>` is the post directory name, e.g. `2026-10-12-drizzle-aurora-migrations`.
@@ -65,6 +65,6 @@ This is a pre-publish hint only; it is not rendered and does not change the buil
 - [ ] Body headings start at `##`, no skipped levels.
 - [ ] At least one internal link to another post or note.
 - [ ] Every image has alt text.
-- [ ] `vp exec tsx scripts/checkSeo.ts <slug>` is clean (or only expected warnings).
-- [ ] Cross-post assets pass: `vp exec tsx scripts/checkCrossPostAssets.ts <slug>`
+- [ ] `vpx scripts/checkSeo.ts <slug>` is clean (or only expected warnings).
+- [ ] Cross-post assets pass: `vpx scripts/checkCrossPostAssets.ts <slug>`
       (see [crossPosts/README.md](../crossPosts/README.md)).

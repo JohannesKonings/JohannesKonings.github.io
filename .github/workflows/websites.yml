@@ -50,7 +50,7 @@ jobs:
         run: |
           set -e
           mkdir -p ${{ env.BUILD_PATH }}/dist
-          cp -r ${{ env.WEBSITE_TANSTACK_PATH }}/.output/public/. ${{ env.BUILD_PATH }}/dist/
+          cp -r ${{ env.WEBSITE_TANSTACK_PATH }}/dist/client/. ${{ env.BUILD_PATH }}/dist/
 
           # Preserve GitHub Pages custom domain configuration
           if [ -f "${{ env.BUILD_PATH }}/CNAME" ]; then
