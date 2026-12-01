@@ -1,6 +1,6 @@
 /**
  * Builds the post PNGs from the official AWS Architecture Icons package
- * (Q3 2025) and the TanStack color mark.
+ * (Q3 2025) and the TanStack emblem.
  *
  *   npm install sharp
  *   node --experimental-strip-types architecture.ts
@@ -9,6 +9,10 @@
  *   architecture.png
  *   cover-image.png          1000x420
  *   cover-builder-1200x675.png
+ *
+ * The cover follows the 2025 post: white background, the Amplify tile,
+ * gray dividers, then the current TanStack emblem and three AWS icons
+ * where the serverless tile was.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -20,8 +24,8 @@ import sharp from "sharp";
 const AWS_ICON_ZIP =
   "https://d1.awsstatic.com/onedam/marketing-channels/website/aws/en_US/architecture/approved/architecture-icons/Asset-Package_07312025.49d3aab7f9e6131e51ade8f7c6c8b961ee7d3bb1.zip";
 
-const TANSTACK_LOGO =
-  "https://raw.githubusercontent.com/TanStack/tanstack.com/main/public/images/logos/logo-color-600.png";
+const TANSTACK_EMBLEM =
+  "https://raw.githubusercontent.com/TanStack/tanstack.com/main/public/images/brand/tanstack-emblem-black.svg";
 
 const ICON_ENTRY = {
   lambda: "Architecture-Service-Icons_07312025/Arch_Compute/64/Arch_AWS-Lambda_64.svg",
@@ -34,6 +38,11 @@ const ICON_ENTRY = {
 type IconName = keyof typeof ICON_ENTRY;
 
 const POST_DIR = path.dirname(fileURLToPath(import.meta.url));
+
+const PREVIOUS_COVER = path.resolve(
+  POST_DIR,
+  "../2025-11-30-tanstack-start-aws-serverless/cover-image.png",
+);
 
 const INK = "#232F3E";
 const PAPER = "#FFFFFF";
@@ -76,16 +85,16 @@ async function loadIcons(size: number): Promise<Record<IconName, Buffer>> {
   return icons;
 }
 
-async function loadTanStack(size: number): Promise<Buffer> {
+async function loadTanStackEmblem(height: number): Promise<Buffer> {
   const cacheDir = path.join(tmpdir(), "aws-architecture-icons-07312025");
   mkdirSync(cacheDir, { recursive: true });
-  const logoPath = path.join(cacheDir, "tanstack-logo-color-600.png");
+  const logoPath = path.join(cacheDir, "tanstack-emblem-black.svg");
   try {
     readFileSync(logoPath);
   } catch {
-    await download(TANSTACK_LOGO, logoPath);
+    await download(TANSTACK_EMBLEM, logoPath);
   }
-  return sharp(logoPath).resize(size, size, { fit: "contain" }).png().toBuffer();
+  return sharp(readFileSync(logoPath)).resize({ height, fit: "contain" }).png().toBuffer();
 }
 
 function svgCanvas(width: number, height: number, body: string): Buffer {
@@ -100,25 +109,64 @@ function svgCanvas(width: number, height: number, body: string): Buffer {
 }
 
 async function renderCover(width: number, height: number, fileName: string): Promise<void> {
-  const iconSize = Math.min(Math.round(height * 0.42), Math.round(width * 0.16));
-  const icons = await loadIcons(iconSize);
-  const tanstack = await loadTanStack(iconSize);
-  const row: Buffer[] = [icons.lambda, icons.cloudfront, tanstack, icons.s3];
-  const gap = Math.round(iconSize * 0.55);
-  const rowWidth = row.length * iconSize + (row.length - 1) * gap;
-  const startX = Math.round((width - rowWidth) / 2);
-  const y = Math.round((height - iconSize) / 2);
+  // Positions measured on the 1000x420 cover of the 2025 post.
+  const scale = width / 1000;
+  const contentHeight = Math.round(420 * scale);
+  const offsetY = Math.round((height - contentHeight) / 2);
+  const at = (value: number) => Math.round(value * scale);
+  const top = (value: number) => offsetY + at(value);
 
-  const composites: sharp.OverlayOptions[] = row.map((input, index) => ({
-    input,
-    left: startX + index * (iconSize + gap),
-    top: y,
-  }));
+  const amplify = await sharp(PREVIOUS_COVER)
+    .extract({ left: 41, top: 63, width: 286, height: 285 })
+    .resize(at(286), at(285))
+    .png()
+    .toBuffer();
+
+  const emblem = await loadTanStackEmblem(at(270));
+  const emblemMeta = await sharp(emblem).metadata();
+  const emblemWidth = emblemMeta.width ?? at(206);
+  const emblemHeight = emblemMeta.height ?? at(270);
+
+  const iconSize = at(84);
+  const icons = await loadIcons(iconSize);
+  const iconGap = at(14);
+  const iconRow = [icons.cloudfront, icons.s3, icons.lambda];
+  const iconRowWidth = iconRow.length * iconSize + (iconRow.length - 1) * iconGap;
+  const rightSlotCenter = at((663 + 948) / 2);
+  const iconStart = rightSlotCenter - Math.round(iconRowWidth / 2);
+  const iconTop = top((63 + 285) / 2) - Math.round(iconSize / 2);
+
+  const divider = await sharp({
+    create: {
+      width: Math.max(2, at(2)),
+      height: at(302),
+      channels: 4,
+      background: { r: 128, g: 128, b: 128, alpha: 1 },
+    },
+  })
+    .png()
+    .toBuffer();
+
+  const middleCenter = at((351 + 637) / 2);
 
   await sharp({
     create: { width, height, channels: 4, background: PAPER },
   })
-    .composite(composites)
+    .composite([
+      { input: amplify, left: at(41), top: top(63) },
+      { input: divider, left: at(339), top: top(55) },
+      {
+        input: emblem,
+        left: middleCenter - Math.round(emblemWidth / 2),
+        top: top((63 + 285) / 2) - Math.round(emblemHeight / 2),
+      },
+      { input: divider, left: at(650), top: top(55) },
+      ...iconRow.map((input, index) => ({
+        input,
+        left: iconStart + index * (iconSize + iconGap),
+        top: iconTop,
+      })),
+    ])
     .png()
     .toFile(path.join(POST_DIR, fileName));
 }
