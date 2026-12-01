@@ -43,7 +43,7 @@
     "dependency-cruiser": "^18.5.0",
     "execa": "9.6.1",
     "knip": "5.86.0",
-    "tsrs": "7.1.0-beta.tsrs2",
+    "tsrs": "7.1.0-beta.tsrs6",
     "tsx": "4.21.0",
     "typescript": "7.0.2",
     "vite-plus": "catalog:"
