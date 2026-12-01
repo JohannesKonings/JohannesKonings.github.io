@@ -10,9 +10,10 @@
  *   cover-image.png          1000x420
  *   cover-builder-1200x675.png
  *
- * The cover follows the 2025 post: white background, the Amplify tile,
- * gray dividers, then the current TanStack emblem and three AWS icons
- * where the serverless tile was.
+ * The cover is a white canvas with three parts of equal height, no dividers
+ * and no text. The left part is the Amplify tile. The middle part is the
+ * TanStack emblem. The right part is a square: CloudFront on the left,
+ * S3 at the top right, Lambda at the bottom right, joined by gray connectors.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -108,64 +109,80 @@ function svgCanvas(width: number, height: number, body: string): Buffer {
   return Buffer.from(svg);
 }
 
-async function renderCover(width: number, height: number, fileName: string): Promise<void> {
-  // Positions measured on the 1000x420 cover of the 2025 post.
-  const scale = width / 1000;
-  const contentHeight = Math.round(420 * scale);
-  const offsetY = Math.round((height - contentHeight) / 2);
-  const at = (value: number) => Math.round(value * scale);
-  const top = (value: number) => offsetY + at(value);
+const CONNECTOR = "#5a5a5a";
 
+async function renderIconGroup(
+  partHeight: number,
+  iconSize: number,
+  icons: Record<IconName, Buffer>,
+): Promise<Buffer> {
+  const cloudFrontRight = iconSize;
+  const sideLeft = partHeight - iconSize;
+  const forkX = (cloudFrontRight + sideLeft) / 2;
+  const cloudFrontY = partHeight / 2;
+  const s3Y = iconSize / 2;
+  const lambdaY = partHeight - iconSize / 2;
+  const arrowLength = Math.max(8, Math.round((iconSize * 11) / 76));
+  const arrowHalf = Math.max(5, Math.round((iconSize * 7) / 76));
+  const arrow = (y: number) => {
+    const tip = sideLeft;
+    const base = tip - arrowLength;
+    return `<polygon points="${base},${y - arrowHalf} ${tip},${y} ${base},${y + arrowHalf}" fill="${CONNECTOR}"/>`;
+  };
+  const body = `
+    <line x1="${cloudFrontRight}" y1="${cloudFrontY}" x2="${forkX}" y2="${cloudFrontY}" stroke="${CONNECTOR}" stroke-width="3"/>
+    <line x1="${forkX}" y1="${s3Y}" x2="${forkX}" y2="${lambdaY}" stroke="${CONNECTOR}" stroke-width="3"/>
+    <line x1="${forkX}" y1="${s3Y}" x2="${sideLeft - arrowLength}" y2="${s3Y}" stroke="${CONNECTOR}" stroke-width="3"/>
+    <line x1="${forkX}" y1="${lambdaY}" x2="${sideLeft - arrowLength}" y2="${lambdaY}" stroke="${CONNECTOR}" stroke-width="3"/>
+    ${arrow(s3Y)}
+    ${arrow(lambdaY)}
+  `;
+  const lines = await sharp(svgCanvas(partHeight, partHeight, body))
+    .resize(partHeight, partHeight)
+    .png()
+    .toBuffer();
+  return sharp(lines)
+    .composite([
+      { input: icons.cloudfront, left: 0, top: Math.round((partHeight - iconSize) / 2) },
+      { input: icons.s3, left: sideLeft, top: 0 },
+      { input: icons.lambda, left: sideLeft, top: partHeight - iconSize },
+    ])
+    .png()
+    .toBuffer();
+}
+
+async function renderCover(
+  width: number,
+  height: number,
+  fileName: string,
+  partHeight: number,
+  iconSize: number,
+): Promise<void> {
   const amplify = await sharp(PREVIOUS_COVER)
     .extract({ left: 41, top: 63, width: 286, height: 285 })
-    .resize(at(286), at(285))
+    .resize(partHeight, partHeight)
     .png()
     .toBuffer();
-
-  const emblem = await loadTanStackEmblem(at(270));
+  const emblem = await loadTanStackEmblem(partHeight);
   const emblemMeta = await sharp(emblem).metadata();
-  const emblemWidth = emblemMeta.width ?? at(206);
-  const emblemHeight = emblemMeta.height ?? at(270);
-
-  const iconSize = at(84);
+  const emblemWidth = emblemMeta.width ?? partHeight;
+  const emblemHeight = emblemMeta.height ?? partHeight;
   const icons = await loadIcons(iconSize);
-  const iconGap = at(14);
-  const iconRow = [icons.cloudfront, icons.s3, icons.lambda];
-  const iconRowWidth = iconRow.length * iconSize + (iconRow.length - 1) * iconGap;
-  const rightSlotCenter = at((663 + 948) / 2);
-  const iconStart = rightSlotCenter - Math.round(iconRowWidth / 2);
-  const iconTop = top((63 + 285) / 2) - Math.round(iconSize / 2);
-
-  const divider = await sharp({
-    create: {
-      width: Math.max(2, at(2)),
-      height: at(302),
-      channels: 4,
-      background: { r: 128, g: 128, b: 128, alpha: 1 },
-    },
-  })
-    .png()
-    .toBuffer();
-
-  const middleCenter = at((351 + 637) / 2);
+  const group = await renderIconGroup(partHeight, iconSize, icons);
+  const gap = (width - (partHeight + emblemWidth + partHeight)) / 4;
+  const tileX = Math.floor(gap);
+  const emblemX = Math.round(tileX + partHeight + gap);
+  const groupX = Math.round(emblemX + emblemWidth + gap);
+  const top = Math.round((height - partHeight) / 2);
+  const emblemTop = top + Math.round((partHeight - emblemHeight) / 2);
 
   await sharp({
-    create: { width, height, channels: 4, background: PAPER },
+    create: { width, height, channels: 3, background: PAPER },
   })
     .composite([
-      { input: amplify, left: at(41), top: top(63) },
-      { input: divider, left: at(339), top: top(55) },
-      {
-        input: emblem,
-        left: middleCenter - Math.round(emblemWidth / 2),
-        top: top((63 + 285) / 2) - Math.round(emblemHeight / 2),
-      },
-      { input: divider, left: at(650), top: top(55) },
-      ...iconRow.map((input, index) => ({
-        input,
-        left: iconStart + index * (iconSize + iconGap),
-        top: iconTop,
-      })),
+      { input: amplify, left: tileX, top },
+      { input: emblem, left: emblemX, top: emblemTop },
+      { input: group, left: groupX, top },
     ])
     .png()
     .toFile(path.join(POST_DIR, fileName));
@@ -230,8 +247,8 @@ async function renderArchitecture(): Promise<void> {
 
 async function main(): Promise<void> {
   rmSync(path.join(POST_DIR, "architecture.png"), { force: true });
-  await renderCover(1000, 420, "cover-image.png");
-  await renderCover(1200, 675, "cover-builder-1200x675.png");
+  await renderCover(1000, 420, "cover-image.png", 240, 76);
+  await renderCover(1200, 675, "cover-builder-1200x675.png", 300, 96);
   await renderArchitecture();
 }
 

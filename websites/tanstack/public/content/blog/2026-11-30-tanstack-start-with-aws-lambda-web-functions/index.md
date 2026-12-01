@@ -210,9 +210,7 @@ What you give up from API Gateway: throttling settings, usage plans, and API Gat
 
 ## Results
 
-<!-- TODO(Johannes): add a screenshot of the deployed CloudFront URL. No screenshot was captured for this draft. -->
-
-After deploy, the site is the CloudFront hostname. `/assets/*` is cached from S3. HTML and server functions come from the Node server on the Web Function. Streaming is an HTTP response with compression off, not an API Gateway transfer mode.
+[tanstack-aws-examples.com](https://tanstack-aws-examples.com/) is the public webapp. It still uses the old way: an Event Function and a REST API Gateway, as in the [2025 post](https://johanneskonings.dev/blog/2025-11-30-tanstack-start-aws-serverless/). [admin.tanstack-aws-examples.com](https://admin.tanstack-aws-examples.com/) is the admin subdomain, and that one is the Lambda Web Function.
 
 ## Sources
 
