@@ -1,4 +1,4 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env vpx
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

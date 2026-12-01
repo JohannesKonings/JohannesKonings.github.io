@@ -8,7 +8,8 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { createMemoryHistory } from "@tanstack/react-router";
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, it, vi } from "vite-plus/test";
+import { expect } from "../test/expect";
 import { Navigation } from "./Navigation";
 import { ThemeProvider } from "../contexts/ThemeContext";
 

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, it, vi } from "vite-plus/test";
+import { expect } from "../../test/expect";
 import { Search, type SearchItem } from "./Search";
 
 vi.mock("@tanstack/react-router", () => ({

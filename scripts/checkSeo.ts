@@ -1,4 +1,4 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env vpx
 /**
  * Pre-publish SEO check for one blog post, or every post with --all.
  *
@@ -20,8 +20,8 @@
  * second <h1> in the rendered page.
  *
  * Usage:
- *   vp exec tsx scripts/checkSeo.ts <slug>
- *   vp exec tsx scripts/checkSeo.ts --all
+ *   vpx scripts/checkSeo.ts <slug>
+ *   vpx scripts/checkSeo.ts --all
  *
  * See docs/pre-publish-seo.md.
  */
@@ -407,7 +407,7 @@ function printReport(slug: string, report: SeoReport): void {
 }
 
 function printUsage(): void {
-  console.error("Usage: vp exec tsx scripts/checkSeo.ts <slug> | --all");
+  console.error("Usage: vpx scripts/checkSeo.ts <slug> | --all");
 }
 
 function main(): number {

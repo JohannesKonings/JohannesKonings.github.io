@@ -1,8 +1,20 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { create, insert, search } from "@orama/orama";
 import { Link } from "@tanstack/react-router";
 
 const MIN_QUERY_LENGTH = 2;
+
+const searchSchema = {
+  type: "string",
+  slug: "string",
+  title: "string",
+  summary: "string",
+  excerpt: "string",
+  tags: "string",
+  url: "string",
+} as const;
+
+type SearchDb = ReturnType<typeof create<typeof searchSchema>>;
 
 export type SearchItem = {
   type: "blog" | "note";
@@ -23,37 +35,17 @@ interface SearchProps {
 export function Search({ items, onResultClick, autoFocus = false }: SearchProps) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchItem[]>([]);
-  const [db, setDb] = useState<Awaited<ReturnType<typeof create>> | null>(null);
-
-  const schema = useMemo(
-    () => ({
-      type: "string" as const,
-      slug: "string" as const,
-      title: "string" as const,
-      summary: "string" as const,
-      excerpt: "string" as const,
-      tags: "string" as const,
-      url: "string" as const,
-    }),
-    [],
-  );
+  const [db, setDb] = useState<SearchDb | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const database = await create({
-        schema,
-      });
-      if (cancelled) return;
-      for (const item of items) {
-        await insert(database, item);
-      }
-      if (!cancelled) setDb(database);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [items, schema]);
+    const database = create({
+      schema: searchSchema,
+    });
+    for (const item of items) {
+      void insert(database, item);
+    }
+    setDb(database);
+  }, [items]);
 
   const runSearch = useCallback(
     async (q: string) => {

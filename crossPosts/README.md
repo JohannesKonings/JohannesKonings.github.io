@@ -4,7 +4,7 @@ Linked via `canonical_url`.
 
 dev.to API: https://developers.forem.com/api/v0#tag/articles/operation/updateArticle
 
-`vp exec tsx scripts/syncCrossPosts.ts` rewrites a post's markdown into `crossPosts/devTo/posts/` and points image links at `https://johanneskonings.dev/content/blog/<slug>/<file>`.
+`vpx scripts/syncCrossPosts.ts` rewrites a post's markdown into `crossPosts/devTo/posts/` and points image links at `https://johanneskonings.dev/content/blog/<slug>/<file>`.
 
 ## Cross-post assets
 
@@ -27,8 +27,8 @@ There is no separate cover frontmatter. `cover_image` is already the dev.to cove
 The site does not rasterize SVG. Commit the PNG files. Check a post before cross-posting:
 
 ```sh
-vp exec tsx scripts/checkCrossPostAssets.ts <slug>
-vp exec tsx scripts/checkCrossPostAssets.ts <slug> --output websites/tanstack/.output/public
+vpx scripts/checkCrossPostAssets.ts <slug>
+vpx scripts/checkCrossPostAssets.ts <slug> --output websites/tanstack/.output/public
 ```
 
 The second form checks that every non-markdown file in the post directory is present, at the same size, under `.output/public/content/blog/<slug>/`. Warnings (dev.to cover size, more than 4 tags) do not fail the command. Missing fallbacks and a bad Builder Center cover do.

@@ -1,4 +1,4 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env vpx
 /**
  * Check one post for assets dev.to and AWS Builder Center can publish.
  *
@@ -7,8 +7,8 @@
  * the whole post directory, including files the markdown does not reference.
  *
  * Usage:
- *   vp exec tsx scripts/checkCrossPostAssets.ts <slug>
- *   vp exec tsx scripts/checkCrossPostAssets.ts <slug> --output websites/tanstack/.output/public
+ *   vpx scripts/checkCrossPostAssets.ts <slug>
+ *   vpx scripts/checkCrossPostAssets.ts <slug> --output websites/tanstack/.output/public
  *
  * See crossPosts/README.md.
  */
@@ -382,9 +382,7 @@ export function findUnpublishedAssets(
 }
 
 function printUsage(): void {
-  console.error(
-    "Usage: vp exec tsx scripts/checkCrossPostAssets.ts <slug> [--output <public-dir>]",
-  );
+  console.error("Usage: vpx scripts/checkCrossPostAssets.ts <slug> [--output <public-dir>]");
 }
 
 function takeOutputArg(

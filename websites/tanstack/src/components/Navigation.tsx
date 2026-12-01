@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect, useCallback } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import type { JSX } from "react";
-import { Rss, Search, X } from "lucide-react";
+import { LuRss, LuSearch, LuX } from "react-icons/lu";
 import { allNotes, allPosts } from "content-collections";
 import { ThemeToggle } from "./ThemeToggle";
 import { Search as SearchComponent, type SearchItem } from "./search/Search";
@@ -141,7 +141,7 @@ export function Navigation(): JSX.Element {
 
           <div className="ml-auto flex items-center gap-2">
             <a href="/rss.xml" aria-label="RSS feed" className={iconButtonClasses}>
-              <Rss className="w-5 h-5" />
+              <LuRss className="w-5 h-5" />
             </a>
             <button
               type="button"
@@ -151,7 +151,7 @@ export function Navigation(): JSX.Element {
               aria-controls="site-search-modal"
               className={iconButtonClasses}
             >
-              <Search className="w-5 h-5" />
+              <LuSearch className="w-5 h-5" />
             </button>
             <ThemeToggle />
           </div>
@@ -225,7 +225,7 @@ export function Navigation(): JSX.Element {
                 aria-label="Close search"
                 className={iconButtonClasses}
               >
-                <X className="w-4 h-4" />
+                <LuX className="w-4 h-4" />
               </button>
             </div>
             <div className="max-h-[70vh] overflow-y-auto px-4 py-4">
