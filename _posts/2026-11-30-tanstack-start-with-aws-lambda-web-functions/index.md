@@ -1,7 +1,7 @@
 ---
 title: TanStack Start with AWS Lambda Web Functions
 date: "2026-11-30 08:15:18"
-published: false
+published: true
 summary: "Run TanStack Start on Lambda Web Functions. CDK and CloudFront send assets to a private S3 bucket and every other request to the Node server."
 categories: aws
 cover_image: ./cover-image.png
