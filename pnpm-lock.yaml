@@ -252,8 +252,8 @@ importers:
         specifier: 1.2.4
         version: 1.2.4
       '@tanstack/highlight':
-        specifier: 0.0.9
-        version: 0.0.9
+        specifier: 0.1.0
+        version: 0.1.0
       '@tanstack/markdown':
         specifier: 0.0.16
         version: 0.0.16(react@19.2.4)
@@ -2080,8 +2080,8 @@ packages:
     peerDependencies:
       vite: '>=6.0.0'
 
-  '@tanstack/highlight@0.0.9':
-    resolution: {integrity: sha512-vWuVpuSprbsEq5gle5vp2CEBNVue65m09idkbv0rcCPFn3XnxzZg1Q9kownk24iCag6tJdfd/gtKSwllPbQvSA==}
+  '@tanstack/highlight@0.1.0':
+    resolution: {integrity: sha512-B/NdJETsgoQ7ludUbflIiYQk74bE6VSgP3kLR99P1OsRX1Gepr3EVg6oVLRZ+duKWs+P4lrhWC4vVJsrRSnV2g==}
     engines: {node: '>=18'}
 
   '@tanstack/history@1.121.34':
@@ -7601,7 +7601,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tanstack/highlight@0.0.9': {}
+  '@tanstack/highlight@0.1.0': {}
 
   '@tanstack/history@1.121.34': {}
 
