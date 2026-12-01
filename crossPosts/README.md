@@ -28,9 +28,9 @@ The site does not rasterize SVG. Commit the PNG files. Check a post before cross
 
 ```sh
 vpx scripts/checkCrossPostAssets.ts <slug>
-vpx scripts/checkCrossPostAssets.ts <slug> --output websites/tanstack/.output/public
+vpx scripts/checkCrossPostAssets.ts <slug> --output websites/tanstack/dist/client
 ```
 
-The second form checks that every non-markdown file in the post directory is present, at the same size, under `.output/public/content/blog/<slug>/`. Warnings (dev.to cover size, more than 4 tags) do not fail the command. Missing fallbacks and a bad Builder Center cover do.
+The second form checks that every non-markdown file in the post directory is present, at the same size, under `dist/client/content/blog/<slug>/`. Warnings (dev.to cover size, more than 4 tags) do not fail the command. Missing fallbacks and a bad Builder Center cover do.
 
 This convention is for posts you cross-post. Existing posts are not backfilled.

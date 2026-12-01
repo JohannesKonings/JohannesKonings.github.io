@@ -102,7 +102,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tanstack-public-build
-          path: websites/tanstack/.output/public
+          path: websites/tanstack/dist/client
           if-no-files-found: error
 
   tanstack-seo-geo:
@@ -128,7 +128,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: tanstack-public-build
-          path: websites/tanstack/.output/public
+          path: websites/tanstack/dist/client
 
       - name: Verify TanStack SEO and GEO
         run: vp run verify:tanstack:seo-geo
@@ -159,7 +159,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: tanstack-public-build
-          path: websites/tanstack/.output/public
+          path: websites/tanstack/dist/client
 
       - name: Run TanStack Lighthouse checks
         run: vp run verify:tanstack:lighthouse

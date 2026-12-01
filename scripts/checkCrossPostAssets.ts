@@ -8,7 +8,7 @@
  *
  * Usage:
  *   vpx scripts/checkCrossPostAssets.ts <slug>
- *   vpx scripts/checkCrossPostAssets.ts <slug> --output websites/tanstack/.output/public
+ *   vpx scripts/checkCrossPostAssets.ts <slug> --output websites/tanstack/dist/client
  *
  * See crossPosts/README.md.
  */
