@@ -120,8 +120,6 @@ this.webappServer = new WebFunction(this, "WebappServer", {
 
 This version of `WebFunction` has no `memorySize`, no reserved concurrency, and no tracing property. The endpoint's `maxEnvironments` and `rateLimit` are the cost caps, and this tag sets both from the stage.
 
-`TIMEOUT_IN_SECONDS` is 120. That is the Web Function request timeout in this deploy, not the service default.
-
 ## CDK, CloudFront
 
 The asset bucket blocks public access. `S3BucketOrigin.withOriginAccessControl` is the S3 origin.
@@ -172,8 +170,6 @@ return new HttpOrigin(webappWebFunction.endpoint.domainName, {
 
 **POST works without `x-amz-content-sha256`.** A caller who signs directly must send that header, or Lambda returns 403. For `PUT`, `POST`, and `PATCH`, CloudFront signs the origin request as `UNSIGNED-PAYLOAD` and ignores a viewer-supplied hash. The browser does not compute one. The body is not part of the signature. HTTPS covers it in transit.
 
-**Raise the timeouts together.** The Web Function request timeout defaults to 30 seconds and can be set from 3 to 900. CloudFront's origin response timeout (origin read timeout) also defaults to 30 seconds, and the usual quota is 1 to 120 seconds. A higher CloudFront maximum is an account quota request, and you still set the value on the origin. This tag sets the function timeout to 120 seconds and does not set a CloudFront origin read timeout, so a quiet stream still stops at 30 seconds at CloudFront. If you raise the function timeout, set the origin response timeout as well. It cannot follow the function past 120 seconds unless the account quota is higher.
-
 ## Runtime model and limits
 
 Each execution environment is fixed at 2 GB and 2 vCPUs. You do not set `memorySize`. There is no reserved concurrency and no Lambda active tracing. Lambda does not create X-Ray service segments for a Web Function. A caller-supplied `X-Amzn-Trace-Id` is passed through, and the process can send its own traces.
@@ -221,7 +217,6 @@ What you give up from API Gateway: throttling settings, usage plans, and API Gat
 - [Endpoint access control](https://docs.aws.amazon.com/lambda/latest/dg/web-functions-endpoint-access-control.html)
 - [Scaling](https://docs.aws.amazon.com/lambda/latest/dg/web-functions-scaling.html) and [revisions](https://docs.aws.amazon.com/lambda/latest/dg/web-functions-revisions.html)
 - [Restrict access to a Lambda Web Function origin](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-lambda-web.html)
-- [CloudFront origin response timeout](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html)
 - CDK: [`aws_lambda.WebFunction`](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_lambda.WebFunction.html)
 - Nitro: [Node.js server preset](https://nitro.build/deploy/runtimes/node)
 - Open preset pull request: [nitrojs/nitro#4777](https://github.com/nitrojs/nitro/pull/4777)
