@@ -3,6 +3,14 @@
 /* Class-based dark mode for theme toggle */
 @custom-variant dark (&:where(.dark, .dark *));
 
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
 /* Cascadia Mono (monospace for code and body) – woff2 in public/fonts, preload in __root */
 @font-face {
   font-family: "CascadiaMonoNF";

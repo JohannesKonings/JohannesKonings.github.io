@@ -15,12 +15,7 @@
       "project": ["scripts/**/*.{ts,mjs}"]
     },
     "websites/tanstack": {
-      "entry": [
-        "src/router.tsx",
-        "content-collections.ts",
-        "public/theme-init.js",
-        "scripts/theme-toggle-demo.mjs"
-      ],
+      "entry": ["src/router.tsx", "content-collections.ts", "scripts/theme-toggle-demo.mjs"],
       "project": ["src/**/*.{ts,tsx,css}", "scripts/**/*.mjs"]
     }
   }
