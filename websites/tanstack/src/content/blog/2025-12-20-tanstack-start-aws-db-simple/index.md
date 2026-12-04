@@ -59,7 +59,7 @@ export class DatabaseTodos extends Construct {
 }
 ```
 
-https://github.com/JohannesKonings/tanstack-aws/blob/main/lib/constructs/DatabaseTodos.ts
+https://github.com/JohannesKonings/tanstack-aws/blob/2025-12-20-tanstack-start-aws-db-simple/lib/constructs/DatabaseTodos.ts
 
 This table needs to be wired to the web app server Lambda.
 
@@ -78,7 +78,7 @@ const webappServer = new WebappServer(this, "WebappServer", {
 databaseTodos.dbTodos.grantReadWriteData(webappServer.webappServer);
 ```
 
-https://github.com/JohannesKonings/tanstack-aws/blob/main/lib/constructs/Webapp.ts
+https://github.com/JohannesKonings/tanstack-aws/blob/2025-12-20-tanstack-start-aws-db-simple/lib/constructs/Webapp.ts
 
 The passed table name is exposed as an environment variable in the Lambda function.
 
@@ -101,7 +101,7 @@ this.webappServer = new Function(this, "WebappServer", {
 });
 ```
 
-https://github.com/JohannesKonings/tanstack-aws/blob/main/lib/constructs/WebappServer.ts
+https://github.com/JohannesKonings/tanstack-aws/blob/2025-12-20-tanstack-start-aws-db-simple/lib/constructs/WebappServer.ts
 
 ## A DynamoDB Client
 
@@ -338,7 +338,7 @@ export const createTodosDdbClient = (): TodosDdbClient => {
 };
 ```
 
-https://github.com/JohannesKonings/tanstack-aws/blob/main/src/webapp/integrations/ddb-client/ddbClient.ts
+https://github.com/JohannesKonings/tanstack-aws/blob/2025-12-20-tanstack-start-aws-db-simple/src/webapp/integrations/ddb-client/ddbClient.ts
 
 ## The API connection to DynamoDB
 
@@ -394,7 +394,7 @@ export const Route = createFileRoute("/demo/api/ddb-todos")({
 });
 ```
 
-https://github.com/JohannesKonings/tanstack-aws/blob/main/src/webapp/routes/demo/api.ddb-todos.ts
+https://github.com/JohannesKonings/tanstack-aws/blob/2025-12-20-tanstack-start-aws-db-simple/src/webapp/routes/demo/api.ddb-todos.ts
 
 ## The TanStack DB collection
 
@@ -482,7 +482,7 @@ export const todosCollection = createCollection(
 );
 ```
 
-https://github.com/JohannesKonings/tanstack-aws/blob/main/src/webapp/db-collections/todos.ts
+https://github.com/JohannesKonings/tanstack-aws/blob/2025-12-20-tanstack-start-aws-db-simple/src/webapp/db-collections/todos.ts
 
 ## The hook
 
@@ -527,7 +527,7 @@ export function useTodos() {
 }
 ```
 
-https://github.com/JohannesKonings/tanstack-aws/blob/main/src/webapp/hooks/useDbTodos.ts
+https://github.com/JohannesKonings/tanstack-aws/blob/2025-12-20-tanstack-start-aws-db-simple/src/webapp/hooks/useDbTodos.ts
 
 ## The component
 
@@ -637,7 +637,7 @@ function DbTodos() {
 }
 ```
 
-https://github.com/JohannesKonings/tanstack-aws/blob/main/src/webapp/routes/demo/db-todo.tsx
+https://github.com/JohannesKonings/tanstack-aws/blob/2025-12-20-tanstack-start-aws-db-simple/src/webapp/routes/demo/db-todo.tsx
 
 ## Result
 

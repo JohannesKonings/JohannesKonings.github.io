@@ -58,7 +58,7 @@ Move the generated TanStack application files to a `src/webapp` directory to sep
 
 Update your `vite.config.ts` to configure Nitro for AWS Lambda deployment with streaming enabled. This configuration is crucial for enabling response streaming:
 
-> **Reference**: [`vite.config.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/main/vite.config.ts)
+> **Reference**: [`vite.config.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/2025-11-30-tanstack-start-aws-serverless/vite.config.ts)
 
 ```ts
 const config = defineConfig({
@@ -90,13 +90,13 @@ const config = defineConfig({
 
 You can maintain the CDK infrastructure code in the same repository as your application. The infrastructure uses several custom constructs to deploy the complete stack.
 
-> **Reference**: All constructs are in [`lib/constructs/`](https://github.com/JohannesKonings/tanstack-aws/tree/main/lib/constructs)
+> **Reference**: All constructs are in [`lib/constructs/`](https://github.com/JohannesKonings/tanstack-aws/tree/2025-11-30-tanstack-start-aws-serverless/lib/constructs)
 
 ### Webapp Server Lambda
 
 Create a Lambda function construct that deploys the Nitro build output. The Lambda function runs the server-side rendering and API endpoints.
 
-> **Reference**: [`lib/constructs/WebappServer.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/main/lib/constructs/WebappServer.ts)
+> **Reference**: [`lib/constructs/WebappServer.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/2025-11-30-tanstack-start-aws-serverless/lib/constructs/WebappServer.ts)
 
 ```ts
 import { Code, Function, Runtime } from "aws-cdk-lib/aws-lambda";
@@ -145,7 +145,7 @@ export class WebappServer extends Construct {
 
 Create an S3 bucket to host static assets generated during the build process:
 
-> **Reference**: [`lib/constructs/WebappAssetsBucket.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/main/lib/constructs/WebappAssetsBucket.ts)
+> **Reference**: [`lib/constructs/WebappAssetsBucket.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/2025-11-30-tanstack-start-aws-serverless/lib/constructs/WebappAssetsBucket.ts)
 
 ```ts
 import { Bucket } from "aws-cdk-lib/aws-s3";
@@ -163,7 +163,7 @@ export class WebappAssetsBucket extends Construct {
 
 Use the `BucketDeployment` construct to automatically upload static assets to S3 after each build and invalidate the CloudFront cache:
 
-> **Reference**: [`lib/constructs/WebappAssetsDeployment.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/main/lib/constructs/WebappAssetsDeployment.ts)
+> **Reference**: [`lib/constructs/WebappAssetsDeployment.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/2025-11-30-tanstack-start-aws-serverless/lib/constructs/WebappAssetsDeployment.ts)
 
 ```ts
 import { BucketDeployment, Source } from "aws-cdk-lib/aws-s3-deployment";
@@ -208,7 +208,7 @@ export class WebappAssetsDeployment extends Construct {
 
 Create a REST API Gateway that integrates with the Lambda function and enables streaming responses:
 
-> **Reference**: [`lib/constructs/WebappApi.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/main/lib/constructs/WebappApi.ts)
+> **Reference**: [`lib/constructs/WebappApi.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/2025-11-30-tanstack-start-aws-serverless/lib/constructs/WebappApi.ts)
 
 ```ts
 import { EndpointType, LambdaRestApi, ResponseTransferMode } from "aws-cdk-lib/aws-apigateway";
@@ -249,7 +249,7 @@ export class WebappApi extends Construct {
 
 Set up CloudFront to serve both dynamic content (from API Gateway) and static assets (from S3):
 
-> **Reference**: [`lib/constructs/WebappDistribution.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/main/lib/constructs/WebappDistribution.ts)
+> **Reference**: [`lib/constructs/WebappDistribution.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/2025-11-30-tanstack-start-aws-serverless/lib/constructs/WebappDistribution.ts)
 
 ```ts
 import {
@@ -322,7 +322,7 @@ export class WebappDistribution extends Construct {
 
 Create a main construct that integrates all the components:
 
-> **Reference**: [`lib/constructs/Webapp.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/main/lib/constructs/Webapp.ts)
+> **Reference**: [`lib/constructs/Webapp.ts`](https://github.com/JohannesKonings/tanstack-aws/blob/2025-11-30-tanstack-start-aws-serverless/lib/constructs/Webapp.ts)
 
 ```ts
 import { Construct } from "constructs";
@@ -380,7 +380,7 @@ pnpm webapp:build
 pnpm cdk deploy
 ```
 
-> **Reference**: See [`package.json`](https://github.com/JohannesKonings/tanstack-aws/blob/main/package.json) for all available scripts
+> **Reference**: See [`package.json`](https://github.com/JohannesKonings/tanstack-aws/blob/2025-11-30-tanstack-start-aws-serverless/package.json) for all available scripts
 
 **Build process:**
 
@@ -409,7 +409,7 @@ The template repository includes a demo chat application powered by AWS Bedrock 
 
 ## Key Dependencies
 
-The implementation relies on these main packages (see [`package.json`](https://github.com/JohannesKonings/tanstack-aws/blob/main/package.json) for exact versions):
+The implementation relies on these main packages (see [`package.json`](https://github.com/JohannesKonings/tanstack-aws/blob/2025-11-30-tanstack-start-aws-serverless/package.json) for exact versions):
 
 **TanStack ecosystem:**
 
