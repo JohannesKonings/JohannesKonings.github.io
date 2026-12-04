@@ -57,9 +57,9 @@ For more information, see the [AWS DynamoDB Streams documentation](https://docs.
 
 The complete implementation is available in the repository:
 
-- [DynamoDB stream setup](https://github.com/JohannesKonings/tanstack-aws/blob/2026-01-08-tanstack-start-aws-db-multiple-entities-sse/lib/constructs/dynamo-table.ts) - Table configuration with streams enabled
-- [Lambda function for stream processing](https://github.com/JohannesKonings/tanstack-aws/blob/2026-01-08-tanstack-start-aws-db-multiple-entities-sse/lambda/dynamodb-stream/index.ts) - Processes DynamoDB stream events
-- [Events table schema and setup](https://github.com/JohannesKonings/tanstack-aws/blob/2026-01-08-tanstack-start-aws-db-multiple-entities-sse/app/entities/events.ts) - ElectroDB entity definition for events
+- [DynamoDB stream setup](https://github.com/JohannesKonings/tanstack-aws/blob/2026-01-08-tanstack-start-aws-db-multiple-entities-sse/lib/constructs/DatabasePersons.ts) - Table configuration with streams enabled
+- [Lambda function for stream processing](https://github.com/JohannesKonings/tanstack-aws/blob/2026-01-08-tanstack-start-aws-db-multiple-entities-sse/src/lambda/stream-to-events.ts) - Processes DynamoDB stream events
+- [Events table schema and setup](https://github.com/JohannesKonings/tanstack-aws/blob/2026-01-08-tanstack-start-aws-db-multiple-entities-sse/lib/constructs/EventsTable.ts) - CDK table definition for events
 
 ## Server Sent Events (SSE) Setup
 
