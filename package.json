@@ -44,7 +44,6 @@
     "execa": "10.2.1",
     "knip": "6.49.0",
     "tsrs": "7.1.0-beta.tsrs6",
-    "typescript": "7.0.2",
     "vite-plus": "catalog:"
   },
   "devEngines": {
