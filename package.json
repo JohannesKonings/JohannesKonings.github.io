@@ -37,7 +37,7 @@
     "prepare": "vp config"
   },
   "devDependencies": {
-    "@jaykingson/vite-plus-base": "0.0.10",
+    "@jaykingson/vite-plus-base": "0.0.11",
     "@lhci/cli": "^0.16.1",
     "@types/node": "26.6.11",
     "dependency-cruiser": "^18.5.0",
@@ -50,7 +50,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.24.0",
+      "version": "12.23.0",
       "onFail": "download"
     },
     "runtime": {
