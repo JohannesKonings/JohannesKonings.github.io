@@ -2,7 +2,7 @@ import { defineCollection, defineConfig } from "@content-collections/core";
 import { z } from "zod";
 import readingTime from "reading-time";
 import { loadCachedLinkStats } from "./src/lib/link-stats";
-import { collectStatTargets, isHttpUrl } from "./src/lib/note-links";
+import { collectStatTargets, normalizeNoteLink } from "./src/lib/note-links";
 
 // Utility functions for content transformation
 function calculateReadingTime(content: string) {
@@ -91,14 +91,25 @@ const posts = defineCollection({
   },
 });
 
-const noteLinkSchema = z.object({
-  title: z.string().min(1),
-  url: z.string().refine(isHttpUrl, "Expected an http(s) URL"),
-  description: z.string().default(""),
-  section: z.string().optional(),
-  github: z.string().optional(),
-  npm: z.string().optional(),
-});
+const noteLinkSchema = z
+  .object({
+    title: z.string().optional(),
+    name: z.string().optional(),
+    url: z.string().optional(),
+    link: z.string().optional(),
+    description: z.string().default(""),
+    section: z.string().optional(),
+    topic: z.string().optional(),
+    github: z.string().optional(),
+    npm: z.string().optional(),
+  })
+  .transform((entry) => {
+    const normalized = normalizeNoteLink(entry);
+    if (!normalized) {
+      throw new Error("A note link needs a name (or title) and an http(s) link (or url).");
+    }
+    return normalized;
+  });
 
 // Notes collection - simpler schema for quick reference notes.
 // `links` is the structured way to add a tool card. A ```tool fence in the

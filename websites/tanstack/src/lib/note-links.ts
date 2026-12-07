@@ -13,6 +13,14 @@
  *     github: https://github.com/owner/repo        # optional stars when url is not the repo
  * ```
  *
+ * A newsletter or other source can be one line. `name` and `link` are the
+ * same as `title` and `url`. `topic` is an optional label on the card:
+ *
+ * ```yaml
+ * links:
+ *   - { name: Name, link: https://example.com, description: What it covers., topic: aws }
+ * ```
+ *
  * Or place a fence under a heading so the card sits in that section:
  *
  * ```tool
@@ -31,6 +39,19 @@ export type NoteLinkInput = {
   url: string;
   description?: string;
   section?: string;
+  topic?: string;
+  github?: string;
+  npm?: string;
+};
+
+export type NoteLinkDraft = {
+  title?: string;
+  name?: string;
+  url?: string;
+  link?: string;
+  description?: string;
+  section?: string;
+  topic?: string;
   github?: string;
   npm?: string;
 };
@@ -52,6 +73,7 @@ export type ResolvedLink = {
   url: string;
   description: string;
   section?: string;
+  topic?: string;
   stars: number | null;
   weeklyDownloads: number | null;
 };
@@ -69,6 +91,29 @@ export type NpmPackage = {
 
 const GITHUB_HOSTS = new Set(["github.com", "www.github.com"]);
 const NPM_HOSTS = new Set(["npmjs.com", "www.npmjs.com"]);
+
+/** Accepts `title`/`url` or the one-line `name`/`link` shape, plus an optional topic. */
+export function normalizeNoteLink(entry: NoteLinkDraft): NoteLinkInput | null {
+  const title = (entry.title ?? entry.name ?? "").trim();
+  const url = (entry.url ?? entry.link ?? "").trim();
+  if (!title || !isHttpUrl(url)) return null;
+
+  const description = entry.description?.trim();
+  const section = entry.section?.trim();
+  const topic = entry.topic?.trim();
+  const github = entry.github?.trim();
+  const npm = entry.npm?.trim();
+
+  return {
+    title,
+    url,
+    ...(description ? { description } : {}),
+    ...(section ? { section } : {}),
+    ...(topic ? { topic } : {}),
+    ...(github ? { github } : {}),
+    ...(npm ? { npm } : {}),
+  };
+}
 
 export function isHttpUrl(value: string): boolean {
   try {
@@ -177,23 +222,17 @@ export function parseToolFence(source: string): NoteLinkInput | null {
     fields.set(key, value);
   }
 
-  const title = fields.get("title")?.trim();
-  const url = fields.get("url")?.trim();
-  if (!title || !url || !isHttpUrl(url)) return null;
-
-  const description = fields.get("description")?.trim();
-  const section = fields.get("section")?.trim();
-  const github = fields.get("github")?.trim();
-  const npm = fields.get("npm")?.trim();
-
-  return {
-    title,
-    url,
-    ...(description ? { description } : {}),
-    ...(section ? { section } : {}),
-    ...(github ? { github } : {}),
-    ...(npm ? { npm } : {}),
-  };
+  return normalizeNoteLink({
+    title: fields.get("title"),
+    name: fields.get("name"),
+    url: fields.get("url"),
+    link: fields.get("link"),
+    description: fields.get("description"),
+    section: fields.get("section"),
+    topic: fields.get("topic"),
+    github: fields.get("github"),
+    npm: fields.get("npm"),
+  });
 }
 
 export function statTargetsForLink(link: NoteLinkInput): StatTarget[] {
@@ -251,6 +290,7 @@ export function resolveLinkPresentation(link: NoteLinkInput, stats: LinkStatMap)
     url: link.url,
     description: authored || githubStat?.description || npmStat?.description || "",
     ...(link.section ? { section: link.section } : {}),
+    ...(link.topic ? { topic: link.topic } : {}),
     stars: githubStat?.stars ?? null,
     weeklyDownloads: npmStat?.weeklyDownloads ?? null,
   };
@@ -282,7 +322,7 @@ export function groupResolvedLinks(
   const groups = new Map<string, ResolvedLink[]>();
 
   for (const link of links) {
-    const section = link.section?.trim() || "Links";
+    const section = link.section?.trim() ?? "";
     const existing = groups.get(section);
     if (!existing) {
       order.push(section);
@@ -412,6 +452,7 @@ function fenceFor(link: NoteLinkInput): string {
   if (link.npm) lines.push(`npm: ${link.npm}`);
   if (link.description) lines.push(`description: ${link.description}`);
   if (link.section) lines.push(`section: ${link.section}`);
+  if (link.topic) lines.push(`topic: ${link.topic}`);
   lines.push("```");
   return lines.join("\n");
 }

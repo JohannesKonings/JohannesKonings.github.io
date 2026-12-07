@@ -5,6 +5,7 @@ export type ToolPreview = {
   title: string;
   url: string;
   description: string;
+  topic?: string;
   stars: number | null;
   weeklyDownloads: number | null;
 };
@@ -17,6 +18,7 @@ export function ToolPreviewCard({
   title,
   url,
   description,
+  topic,
   stars,
   weeklyDownloads,
   variant = "full",
@@ -32,6 +34,7 @@ export function ToolPreviewCard({
         <span className="min-w-0">
           <span className="block truncate font-medium text-gray-900 dark:text-gray-100">
             {title}
+            {topic ? <TopicTag topic={topic} /> : null}
           </span>
           {description ? (
             <span className="mt-0.5 block truncate text-sm text-gray-600 dark:text-gray-400">
@@ -59,6 +62,7 @@ export function ToolPreviewCard({
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </h3>
+      {topic ? <TopicTag topic={topic} /> : null}
       {description ? (
         <p className="mb-0 mt-1 line-clamp-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
           {description}
@@ -103,6 +107,14 @@ export function StatPills({
         </li>
       ) : null}
     </ul>
+  );
+}
+
+function TopicTag({ topic }: { topic: string }): JSX.Element {
+  return (
+    <span className="ml-2 inline-block rounded-full bg-gray-100 px-2 py-0.5 align-middle text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+      {topic}
+    </span>
   );
 }
 

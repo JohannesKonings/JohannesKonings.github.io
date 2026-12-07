@@ -25,6 +25,21 @@ describe("ToolPreviewCard", () => {
     expect(screen.getByText("3,400 weekly npm downloads")).toBeInTheDocument();
   });
 
+  it("shows an optional topic on the card", () => {
+    render(
+      <ToolPreviewCard
+        title="A newsletter"
+        url="https://example.com/news"
+        description="What it covers."
+        topic="aws"
+        stars={null}
+        weeklyDownloads={null}
+      />,
+    );
+
+    expect(screen.getByText("aws")).toBeInTheDocument();
+  });
+
   it("still renders the link when counts are missing", () => {
     render(
       <ToolPreviewCard

@@ -6,6 +6,7 @@ import {
   extraFrontmatterLinks,
   groupResolvedLinks,
   listNotePreviews,
+  normalizeNoteLink,
   parseGithubRepo,
   parseNpmPackage,
   parseToolFence,
@@ -150,7 +151,36 @@ See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomme
           },
         }),
       ).map((group) => group.section),
-    ).toEqual(["Links", "Security"]);
+    ).toEqual(["", "Security"]);
+  });
+
+  it("accepts a one-line newsletter entry with an optional topic", () => {
+    expect(
+      normalizeNoteLink({
+        name: "Last Week in AWS",
+        link: "https://www.lastweekinaws.com/",
+        description: "A weekly AWS roundup.",
+        topic: "aws",
+      }),
+    ).toEqual({
+      title: "Last Week in AWS",
+      url: "https://www.lastweekinaws.com/",
+      description: "A weekly AWS roundup.",
+      topic: "aws",
+    });
+  });
+
+  it("keeps the newsletters note as an empty living list", () => {
+    const notePath = [
+      path.resolve(process.cwd(), "_notes/2026-12-07-newsletters.md"),
+      path.resolve(process.cwd(), "../../_notes/2026-12-07-newsletters.md"),
+    ].find((candidate) => existsSync(candidate));
+    if (!notePath) throw new Error("newsletters note was not found");
+    const note = readFileSync(notePath, "utf8");
+    expect(note).toContain("title: Newsletters");
+    expect(note).toContain("links: []");
+    expect(note).toContain("Newsletters and other info sources worth reading.");
+    expect(note).not.toMatch(/name:\s+\S+/);
   });
 
   it("uses the repository name when the link text is the URL itself", () => {

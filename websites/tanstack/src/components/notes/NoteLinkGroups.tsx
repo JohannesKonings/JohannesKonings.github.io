@@ -25,10 +25,15 @@ export function NoteLinkGroups({
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "")}`;
         return (
-          <section key={group.section} aria-labelledby={headingId}>
-            <h2 id={headingId} className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-              {group.section}
-            </h2>
+          <section
+            key={group.section || "entries"}
+            aria-labelledby={group.section ? headingId : undefined}
+          >
+            {group.section ? (
+              <h2 id={headingId} className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                {group.section}
+              </h2>
+            ) : null}
             <div className="mt-3">
               {group.links.map((link) => (
                 <ToolPreviewCard key={`${link.url}-${link.title}`} {...link} />
