@@ -183,6 +183,11 @@ See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomme
     expect(note).toContain("link: https://www.lastweekinaws.com/");
     expect(note).toContain("topic: AWS");
     expect(note).toContain("Corey Quinn's weekly AWS newsletter");
+    expect(note).toContain('name: "Ready, Set, Cloud"');
+    expect(note).toContain("link: https://www.readysetcloud.io/newsletter/");
+    expect(note).toContain("https://www.readysetcloud.io/newsletter/245/");
+    expect(note).toContain("topic: Serverless");
+    expect(note).toContain("Allen Helton's weekly builder picks");
   });
 
   it("uses the repository name when the link text is the URL itself", () => {
