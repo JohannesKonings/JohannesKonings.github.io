@@ -170,7 +170,7 @@ See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomme
     });
   });
 
-  it("keeps the newsletters note as an empty living list", () => {
+  it("lists Last Week in AWS on the newsletters note", () => {
     const notePath = [
       path.resolve(process.cwd(), "_notes/2026-12-07-newsletters.md"),
       path.resolve(process.cwd(), "../../_notes/2026-12-07-newsletters.md"),
@@ -178,9 +178,11 @@ See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomme
     if (!notePath) throw new Error("newsletters note was not found");
     const note = readFileSync(notePath, "utf8");
     expect(note).toContain("title: Newsletters");
-    expect(note).toContain("links: []");
     expect(note).toContain("Newsletters and other info sources worth reading.");
-    expect(note).not.toMatch(/name:\s+\S+/);
+    expect(note).toContain("name: Last Week in AWS");
+    expect(note).toContain("link: https://www.lastweekinaws.com/");
+    expect(note).toContain("topic: AWS");
+    expect(note).toContain("Corey Quinn's weekly AWS newsletter");
   });
 
   it("uses the repository name when the link text is the URL itself", () => {
