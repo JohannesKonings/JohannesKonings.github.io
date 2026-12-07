@@ -4,8 +4,10 @@ import { format } from "date-fns";
 import { useMemo } from "react";
 import { BlogLayout } from "../../components/blog/BlogLayout";
 import { BlogMarkdown } from "../../components/blog/BlogMarkdown";
+import { NoteLinkGroups } from "../../components/notes/NoteLinkGroups";
 import { Giscus } from "../../components/Giscus";
 import { parseBlogMarkdown } from "../../lib/blog-markdown";
+import { extraFrontmatterLinks, promoteNoteToolBlocks } from "../../lib/note-links";
 import { createRouteHead, generateSEOTags } from "../../lib/seo";
 import { siteConfig } from "../../lib/site";
 
@@ -28,7 +30,7 @@ export const Route = createFileRoute("/notes/$noteId")({
         imageAlt: note.title,
         type: "article",
         publishedTime: note.date.toISOString(),
-        modifiedTime: note.date.toISOString(),
+        modifiedTime: (note.updated ?? note.date).toISOString(),
         tags: [...note.tags, ...note.categories],
       }),
     });
@@ -64,7 +66,15 @@ function NoteDetailPage() {
 
     return found;
   }, [noteId]);
-  const document = useMemo(() => parseBlogMarkdown(note.content), [note.content]);
+  const document = useMemo(
+    () => parseBlogMarkdown(promoteNoteToolBlocks(note.content)),
+    [note.content],
+  );
+  const extraLinks = useMemo(
+    () => extraFrontmatterLinks(note.content, note.links),
+    [note.content, note.links],
+  );
+  const updatedAt = note.updated ?? note.date;
 
   return (
     <BlogLayout>
@@ -83,10 +93,18 @@ function NoteDetailPage() {
             {note.title}
           </h1>
 
-          <div className="flex items-center gap-4 text-gray-600 dark:text-gray-400">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-gray-600 dark:text-gray-400">
             <time dateTime={note.date.toISOString()}>{format(note.date, "MMMM d, yyyy")}</time>
-            <span>•</span>
+            <span aria-hidden="true">·</span>
             <span>{note.readingTime.text}</span>
+            {note.updated ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <time dateTime={note.updated.toISOString()}>
+                  Updated {format(note.updated, "MMMM d, yyyy")}
+                </time>
+              </>
+            ) : null}
           </div>
 
           {/* Tags */}
@@ -106,14 +124,16 @@ function NoteDetailPage() {
 
         {/* Note content */}
         <div className="markdown-content max-w-none">
-          <BlogMarkdown document={document} />
+          <BlogMarkdown document={document} linkStats={note.linkStats} />
         </div>
+
+        <NoteLinkGroups links={extraLinks} linkStats={note.linkStats} />
 
         {/* Note footer */}
         <footer className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Last updated on {format(note.date, "MMMM d, yyyy")}
+              Last updated on {format(updatedAt, "MMMM d, yyyy")}
             </p>
 
             <Link to="/notes" className="text-cyan-600 dark:text-cyan-400 hover:underline">

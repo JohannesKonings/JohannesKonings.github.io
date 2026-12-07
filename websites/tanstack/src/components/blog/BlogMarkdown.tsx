@@ -5,6 +5,7 @@ import {
   type MarkdownComponents,
 } from "@tanstack/markdown/react";
 import type { MarkdownDocument } from "@tanstack/markdown";
+import { StatPills, ToolPreviewCard } from "../notes/ToolPreviewCard";
 import { CodeBlock } from "./CodeBlock";
 import { FullscreenImage } from "./FullscreenImage";
 import {
@@ -12,6 +13,12 @@ import {
   resolveBlogImageSrc,
   resolveFenceLanguage,
 } from "../../lib/blog-markdown";
+import {
+  parseStatShield,
+  parseToolFence,
+  resolveLinkPresentation,
+  type LinkStatMap,
+} from "../../lib/note-links";
 
 function getTextContent(value: unknown): string {
   if (typeof value === "string") return value;
@@ -28,22 +35,30 @@ function readDataAttr(props: object, name: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-function PreCodeBlock({ children, ...props }: MarkdownComponentProps<"pre">) {
+function PreCodeBlock({
+  children,
+  linkStats,
+  ...props
+}: MarkdownComponentProps<"pre"> & { linkStats?: LinkStatMap }) {
   const dataLang = readDataAttr(props, "data-lang");
   const child = Array.isArray(children) ? children[0] : children;
-
-  if (
-    child &&
+  const childIsCode =
+    !!child &&
     typeof child === "object" &&
-    isValidElement<{ className?: string; children?: unknown }>(child)
-  ) {
-    const language = resolveFenceLanguage(dataLang, child.props.className);
-    const code = getTextContent(child.props.children);
-    return <CodeBlock code={code} language={language} />;
+    isValidElement<{ className?: string; children?: unknown }>(child);
+  const language = childIsCode
+    ? resolveFenceLanguage(dataLang, child.props.className)
+    : resolveFenceLanguage(dataLang, props.className);
+  const code = childIsCode ? getTextContent(child.props.children) : getTextContent(children);
+
+  if (language === "tool" && linkStats) {
+    const parsed = parseToolFence(code);
+    if (parsed) {
+      return <ToolPreviewCard {...resolveLinkPresentation(parsed, linkStats)} />;
+    }
   }
 
-  const language = resolveFenceLanguage(dataLang, props.className);
-  return <CodeBlock code={getTextContent(children)} language={language} />;
+  return <CodeBlock code={code} language={language} />;
 }
 
 function InlineCode({ children, className, ...props }: MarkdownComponentProps<"code">) {
@@ -72,12 +87,41 @@ function Details({ children, ...props }: MarkdownComponentProps<"details">) {
   );
 }
 
-export function createBlogMarkdownComponents(options?: { imageSlug?: string }): MarkdownComponents {
+export function createBlogMarkdownComponents(options?: {
+  imageSlug?: string;
+  linkStats?: LinkStatMap;
+}): MarkdownComponents {
+  const linkStats = options?.linkStats;
+
   return {
-    pre: PreCodeBlock,
+    pre: (props) => <PreCodeBlock {...props} linkStats={linkStats} />,
     code: InlineCode,
     details: Details,
     img: ({ src, alt, ...props }) => {
+      if (linkStats && src) {
+        const shield = parseStatShield(src);
+        if (shield) {
+          const presentation = resolveLinkPresentation(
+            {
+              title: alt || "Package",
+              url: shield.github ?? shield.npm ?? src,
+              ...(shield.github ? { github: shield.github } : {}),
+              ...(shield.npm ? { npm: shield.npm } : {}),
+            },
+            linkStats,
+          );
+          if (presentation.stars != null || presentation.weeklyDownloads != null) {
+            return (
+              <StatPills
+                stars={presentation.stars}
+                weeklyDownloads={presentation.weeklyDownloads}
+                className="my-2"
+              />
+            );
+          }
+        }
+      }
+
       const resolvedSrc = options?.imageSlug ? resolveBlogImageSrc(src, options.imageSlug) : src;
       if (!resolvedSrc) return null;
 
@@ -97,15 +141,16 @@ export function createBlogMarkdownComponents(options?: { imageSlug?: string }): 
 interface BlogMarkdownProps {
   document: MarkdownDocument;
   imageSlug?: string;
+  linkStats?: LinkStatMap;
 }
 
 /** Renders a pre-parsed blog/notes document with must-keep overrides. */
-export function BlogMarkdown({ document, imageSlug }: BlogMarkdownProps): ReactNode {
+export function BlogMarkdown({ document, imageSlug, linkStats }: BlogMarkdownProps): ReactNode {
   return (
     <Markdown
       allowHtml={blogMarkdownParseOptions.allowHtml}
       extensions={blogMarkdownParseOptions.extensions}
-      components={createBlogMarkdownComponents({ imageSlug })}
+      components={createBlogMarkdownComponents({ imageSlug, linkStats })}
     >
       {document}
     </Markdown>

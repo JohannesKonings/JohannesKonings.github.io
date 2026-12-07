@@ -1,0 +1,308 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vite-plus/test";
+import {
+  collectStatTargets,
+  extraFrontmatterLinks,
+  groupResolvedLinks,
+  listNotePreviews,
+  normalizeNoteLink,
+  parseGithubRepo,
+  parseNpmPackage,
+  parseToolFence,
+  promoteNoteToolBlocks,
+  resolveLinkPresentation,
+  scanNoteLinks,
+} from "./note-links";
+
+describe("note link parsing", () => {
+  it("accepts a repository root and a stargazers link, and ignores issues and releases", () => {
+    expect(parseGithubRepo("https://github.com/rebuy-de/aws-nuke")).toMatchObject({
+      owner: "rebuy-de",
+      repo: "aws-nuke",
+      canonicalUrl: "https://github.com/rebuy-de/aws-nuke",
+    });
+    expect(parseGithubRepo("https://github.com/getsops/sops/stargazers")?.canonicalUrl).toBe(
+      "https://github.com/getsops/sops",
+    );
+    expect(
+      parseGithubRepo(
+        "https://github.com/coreybutler/nvm-windows/issues/321#issuecomment-382396940",
+      ),
+    ).toBeNull();
+    expect(parseGithubRepo("https://github.com/microsoft/cascadia-code/releases")).toBeNull();
+    expect(parseGithubRepo("https://github.com/aws-observability")).toBeNull();
+  });
+
+  it("reads npm package urls and bare package names", () => {
+    expect(parseNpmPackage("https://www.npmjs.com/package/lumigo-cli")).toMatchObject({
+      name: "lumigo-cli",
+      canonicalUrl: "https://www.npmjs.com/package/lumigo-cli",
+    });
+    expect(parseNpmPackage("@scope/name")?.canonicalUrl).toBe(
+      "https://www.npmjs.com/package/@scope/name",
+    );
+    expect(parseNpmPackage("https://github.com/rebuy-de/aws-nuke")).toBeNull();
+  });
+
+  it("parses a tool fence", () => {
+    expect(
+      parseToolFence(`title: Cloud Custodian
+url: https://cloudcustodian.io/
+github: https://github.com/cloud-custodian/cloud-custodian
+description: Rules engine for cloud security, cost optimization, and governance.`),
+    ).toEqual({
+      title: "Cloud Custodian",
+      url: "https://cloudcustodian.io/",
+      github: "https://github.com/cloud-custodian/cloud-custodian",
+      description: "Rules engine for cloud security, cost optimization, and governance.",
+    });
+  });
+});
+
+describe("note tool blocks", () => {
+  it("turns a repository link and its shields badge into one card and leaves prose alone", () => {
+    const source = `# sops
+
+- [SOPS: Secrets OPerationS github](https://github.com/getsops/sops)
+  [![GitHub Repo stars](https://img.shields.io/github/stars/getsops/sops)](https://github.com/getsops/sops/stargazers)
+- [age github](https://github.com/FiloSottile/age)
+  [![GitHub Repo stars](https://img.shields.io/github/stars/FiloSottile/age)](https://github.com/FiloSottile/age/stargazers)
+
+See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomment-1) for details.
+`;
+    const scanned = scanNoteLinks(source);
+
+    expect(scanned.links.map((link) => link.title)).toEqual([
+      "SOPS: Secrets OPerationS github",
+      "age github",
+    ]);
+    expect(scanned.markdown).not.toContain("img.shields.io");
+    expect(scanned.markdown).toContain("the issue");
+    expect(scanNoteLinks(scanned.markdown).markdown).toBe(scanned.markdown);
+  });
+
+  it("merges consecutive GitHub and npm badges and keeps an unrelated badge", () => {
+    const source = `[![View on Construct Hub](https://constructs.dev/badge?package=cdk-nag)](https://constructs.dev/packages/cdk-nag)
+[![GitHub Repo stars](https://img.shields.io/github/stars/cdklabs/cdk-nag)](https://github.com/cdklabs/cdk-nag/stargazers)
+[![NPM Downloads](https://img.shields.io/npm/dw/cdk-nag)](https://www.npmjs.com/package/cdk-nag)
+`;
+    const scanned = scanNoteLinks(source);
+
+    expect(scanned.links).toEqual([
+      expect.objectContaining({
+        title: "cdk-nag",
+        url: "https://www.npmjs.com/package/cdk-nag",
+        github: "https://github.com/cdklabs/cdk-nag",
+        npm: "https://www.npmjs.com/package/cdk-nag",
+      }),
+    ]);
+    expect(scanned.markdown).toContain("constructs.dev/packages/cdk-nag");
+    expect(promoteNoteToolBlocks(source)).toBe(scanned.markdown);
+  });
+
+  it("keeps an authored tool fence and uses its description over the API text", () => {
+    const content =
+      "```tool\ntitle: delstack\nurl: https://github.com/go-to-k/delstack\ndescription: Force-deletes a stuck stack.\n```\n";
+    const [preview] = listNotePreviews(content, [], {
+      "https://github.com/go-to-k/delstack": {
+        stars: 96,
+        weeklyDownloads: null,
+        description: "A much longer API description",
+      },
+    });
+
+    expect(preview).toMatchObject({
+      title: "delstack",
+      description: "Force-deletes a stuck stack.",
+      stars: 96,
+      weeklyDownloads: null,
+    });
+  });
+
+  it("renders frontmatter links that are not already in the body, grouped by section", () => {
+    const content = "[aws-nuke](https://github.com/rebuy-de/aws-nuke)\n";
+    const frontmatter = [
+      {
+        title: "aws-nuke",
+        url: "https://github.com/rebuy-de/aws-nuke",
+        description: "Already in the body",
+        section: "Accounts",
+      },
+      {
+        title: "Cloud Custodian",
+        url: "https://cloudcustodian.io/",
+        github: "https://github.com/cloud-custodian/cloud-custodian",
+        description: "Rules engine for cloud governance.",
+        section: "Security",
+      },
+    ];
+
+    expect(extraFrontmatterLinks(content, frontmatter).map((link) => link.title)).toEqual([
+      "Cloud Custodian",
+    ]);
+    expect(
+      groupResolvedLinks(
+        listNotePreviews(content, frontmatter, {
+          "https://github.com/cloud-custodian/cloud-custodian": {
+            stars: 6122,
+            weeklyDownloads: null,
+            description: null,
+          },
+        }),
+      ).map((group) => group.section),
+    ).toEqual(["", "Security"]);
+  });
+
+  it("accepts a one-line newsletter entry with an optional topic", () => {
+    expect(
+      normalizeNoteLink({
+        name: "Last Week in AWS",
+        link: "https://www.lastweekinaws.com/",
+        description: "A weekly AWS roundup.",
+        topic: "aws",
+      }),
+    ).toEqual({
+      title: "Last Week in AWS",
+      url: "https://www.lastweekinaws.com/",
+      description: "A weekly AWS roundup.",
+      topic: "aws",
+    });
+  });
+
+  it("lists Last Week in AWS on the newsletters note", () => {
+    const notePath = [
+      path.resolve(process.cwd(), "_notes/2026-12-07-newsletters.md"),
+      path.resolve(process.cwd(), "../../_notes/2026-12-07-newsletters.md"),
+    ].find((candidate) => existsSync(candidate));
+    if (!notePath) throw new Error("newsletters note was not found");
+    const note = readFileSync(notePath, "utf8");
+    expect(note).toContain("title: Newsletters");
+    expect(note).toContain("Newsletters and other info sources worth reading.");
+    expect(note).toContain("name: Last Week in AWS");
+    expect(note).toContain("link: https://www.lastweekinaws.com/");
+    expect(note).toContain("topic: AWS");
+    expect(note).toContain("Corey Quinn's weekly AWS newsletter");
+  });
+
+  it("uses the repository name when the link text is the URL itself", () => {
+    const { links } = scanNoteLinks(
+      "[https://github.com/rebuy-de/aws-nuke](https://github.com/rebuy-de/aws-nuke)\n",
+    );
+    expect(links[0]?.title).toBe("aws-nuke");
+  });
+
+  it("collects one GitHub target and one npm target", () => {
+    const targets = collectStatTargets("[cdk-nag](https://www.npmjs.com/package/cdk-nag)\n", [
+      {
+        title: "aws-nuke",
+        url: "https://github.com/rebuy-de/aws-nuke",
+      },
+    ]);
+
+    expect(targets.map((target) => target.kind).sort()).toEqual(["github", "npm"]);
+  });
+
+  it("keeps every link from the AWS helper discussion on the note", () => {
+    const notePath = [
+      path.resolve(process.cwd(), "_notes/2020-08-03-aws-helper.md"),
+      path.resolve(process.cwd(), "../../_notes/2020-08-03-aws-helper.md"),
+    ].find((candidate) => existsSync(candidate));
+    if (!notePath) throw new Error("aws-helper note was not found");
+    const note = readFileSync(notePath, "utf8");
+    const discussionLinks = [
+      "https://github.com/mingrammer/diagrams",
+      "https://github.com/awslabs/threat-composer",
+      "https://cloudcustodian.io/",
+      "https://www.linkedin.com/posts/theburningmonk_do-you-know-any-underrated-tools-for-building-activity-7214711026749968384-AMTp",
+      "https://github.com/Soname-Solutions/salmon",
+      "https://github.com/awslabs/security-hub-compliance-analyzer",
+      "https://github.com/hotnops/apeman",
+      "https://github.com/gabrielsoltz/my-steampipe-arsenal",
+      "https://github.com/aws-observability",
+      "https://github.com/ServerlessLife/lambda-live-debugger",
+      "https://jameskimthing.github.io/aws-icons",
+      "https://github.com/synfinatic/aws-sso-cli",
+      "https://awseye.com/",
+      "https://awsstash.com/#",
+      "https://github.com/udondan/cfn-teleport",
+      "https://github.com/fourTheorem/slic-watch",
+      "https://github.com/tsypuk/aws-client-monitor",
+      "https://github.com/dannysteenman/aws-cdk-starterkit",
+      "https://iam-liart.vercel.app/",
+      "https://github.com/FogSecurity/finders-keypers",
+      "https://github.com/zoph-io/kye",
+      "https://github.com/alexkates/dynamodb-extended",
+      "https://github.com/dacort/s3grep",
+      "https://www.fogsecurity.io/blog/aws-size-release",
+      "https://www.cdkbooster.com/",
+      "https://github.com/go-to-k/delstack",
+      "https://dynamodbnavigator.com/",
+      "https://event-driven-io.github.io/emmett/",
+      "https://www.npmjs.com/package/cdk-dashboard",
+      "https://github.com/philippemerle/AWS-CloudFormation-Diagrams",
+      "https://www.reddit.com/r/aws/s/3uddWbwPYJ",
+      "https://www.dynamolens.com/",
+      "https://github.com/awslabs/iam-policy-autopilot",
+      "https://github.com/NguyenVanHung24/IAM-SCANNER",
+      "https://dev.to/aws-heroes/zero-orphaned-resources-force-deleting-any-cloudformation-stack-3b1h",
+      "https://github.com/elC0mpa/aws-doctor",
+      "https://github.com/fukusuket/THuntCloud",
+    ];
+
+    for (const url of discussionLinks) {
+      expect(note, url).toContain(url);
+    }
+
+    const cdkNotePath = [
+      path.resolve(process.cwd(), "_notes/2024-06-16-cdk.md"),
+      path.resolve(process.cwd(), "../../_notes/2024-06-16-cdk.md"),
+    ].find((candidate) => existsSync(candidate));
+    if (!cdkNotePath) throw new Error("cdk note was not found");
+    const cdkNote = readFileSync(cdkNotePath, "utf8");
+    expect(cdkNote).toContain("## Tools");
+    expect(cdkNote).toContain("## Blog posts");
+    expect(cdkNote).toContain("https://github.com/mashharuki/proofgate");
+    expect(cdkNote).toContain("Rohini Gaonkar");
+    expect(cdkNote).toContain("Haruki Kondo");
+    expect(cdkNote).toContain(
+      "https://builder.aws.com/content/3Msgd0CGiGmCTobUfsvthwfjodo/how-agents-can-use-the-new-aws-managed-proactive-controls-for-cloudformation-and-cdk",
+    );
+    expect(cdkNote).toContain(
+      "https://dev.to/aws-builders/can-i-trust-ai-generated-aws-cdk-code-i-built-proofgate-to-check-iam-with-kiro-and-lean-4-277p",
+    );
+    expect(scanNoteLinks(cdkNote).links).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          title: "ProofGate",
+          url: "https://github.com/mashharuki/proofgate",
+        }),
+      ]),
+    );
+
+    const scanned = scanNoteLinks(note);
+    for (const url of discussionLinks) {
+      expect(scanned.links.some((link) => link.url === url || link.github === url)).toBe(true);
+    }
+  });
+
+  it("fills stars from the canonical repository when the card links to a homepage", () => {
+    expect(
+      resolveLinkPresentation(
+        {
+          title: "Cloud Custodian",
+          url: "https://cloudcustodian.io/",
+          github: "https://github.com/cloud-custodian/cloud-custodian",
+          description: "Rules engine.",
+        },
+        {
+          "https://github.com/cloud-custodian/cloud-custodian": {
+            stars: 10,
+            weeklyDownloads: null,
+            description: null,
+          },
+        },
+      ),
+    ).toMatchObject({ stars: 10, weeklyDownloads: null, description: "Rules engine." });
+  });
+});
