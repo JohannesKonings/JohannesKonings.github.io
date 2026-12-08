@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import avatar from "../images/avatar.png";
-import { Fa6BrandsBluesky, MdiGithub, SimpleIconsDevdotto } from "../icons";
+import { Fa6BrandsBluesky, Fa6BrandsXTwitter, MdiGithub, SimpleIconsDevdotto } from "../icons";
 import { LuLinkedin, LuMail } from "react-icons/lu";
 import { getRecentPosts } from "../lib/content-utils";
 import { BlogPostCard } from "../components/blog/BlogPostCard";
@@ -19,6 +19,11 @@ const SOCIALS = [
     href: "https://www.linkedin.com/in/JohannesKonings/",
     label: "LinkedIn",
     Icon: LuLinkedin,
+  },
+  {
+    href: "https://x.com/KoningsJohannes",
+    label: "X",
+    Icon: Fa6BrandsXTwitter,
   },
   {
     href: "https://bsky.app/profile/johanneskonings.dev",
