@@ -190,6 +190,24 @@ See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomme
     expect(note).toContain("Allen Helton's weekly builder picks");
   });
 
+  it("lists sem under Tools on the git note", () => {
+    const notePath = [
+      path.resolve(process.cwd(), "_notes/2024-07-30-git.md"),
+      path.resolve(process.cwd(), "../../_notes/2024-07-30-git.md"),
+    ].find((candidate) => existsSync(candidate));
+    if (!notePath) throw new Error("git note was not found");
+    const note = readFileSync(notePath, "utf8");
+    expect(note).toContain("title: git");
+    expect(note).toContain("## delete all local branches, which not exist remotely");
+    expect(note).toContain("## Tools");
+    expect(note).toContain("url: https://github.com/Ataraxy-Labs/sem");
+    expect(note).toContain("npm: https://www.npmjs.com/package/@ataraxy-labs/sem");
+    expect(note).toContain("https://ataraxy-labs.github.io/sem/");
+    const [card] = scanNoteLinks(note).links.filter((link) => link.title === "sem");
+    expect(card?.url).toBe("https://github.com/Ataraxy-Labs/sem");
+    expect(card?.npm).toBe("https://www.npmjs.com/package/@ataraxy-labs/sem");
+  });
+
   it("uses the repository name when the link text is the URL itself", () => {
     const { links } = scanNoteLinks(
       "[https://github.com/rebuy-de/aws-nuke](https://github.com/rebuy-de/aws-nuke)\n",
