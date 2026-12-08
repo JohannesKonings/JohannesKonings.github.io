@@ -190,6 +190,22 @@ See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomme
     expect(note).toContain("Allen Helton's weekly builder picks");
   });
 
+  it("points the sem note at the repo and the npm package", () => {
+    const notePath = [
+      path.resolve(process.cwd(), "_notes/2026-12-08-sem.md"),
+      path.resolve(process.cwd(), "../../_notes/2026-12-08-sem.md"),
+    ].find((candidate) => existsSync(candidate));
+    if (!notePath) throw new Error("sem note was not found");
+    const note = readFileSync(notePath, "utf8");
+    expect(note).toContain("title: sem");
+    expect(note).toContain("url: https://github.com/Ataraxy-Labs/sem");
+    expect(note).toContain("npm: https://www.npmjs.com/package/@ataraxy-labs/sem");
+    expect(note).toContain("https://ataraxy-labs.github.io/sem/");
+    const [card] = scanNoteLinks(note).links.filter((link) => link.title === "sem");
+    expect(card?.url).toBe("https://github.com/Ataraxy-Labs/sem");
+    expect(card?.npm).toBe("https://www.npmjs.com/package/@ataraxy-labs/sem");
+  });
+
   it("uses the repository name when the link text is the URL itself", () => {
     const { links } = scanNoteLinks(
       "[https://github.com/rebuy-de/aws-nuke](https://github.com/rebuy-de/aws-nuke)\n",
