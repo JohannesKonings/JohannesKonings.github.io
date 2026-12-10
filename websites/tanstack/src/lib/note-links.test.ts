@@ -208,6 +208,26 @@ See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomme
     expect(card?.npm).toBe("https://www.npmjs.com/package/@ataraxy-labs/sem");
   });
 
+  it("lists security-audit under Tools on the agent skills note", () => {
+    const notePath = [
+      path.resolve(process.cwd(), "_notes/2026-12-10-agent-skills.md"),
+      path.resolve(process.cwd(), "../../_notes/2026-12-10-agent-skills.md"),
+    ].find((candidate) => existsSync(candidate));
+    if (!notePath) throw new Error("agent skills note was not found");
+    const note = readFileSync(notePath, "utf8");
+    expect(note).toContain("title: Agent Skills");
+    expect(note).toContain("Reusable skills for coding agents.");
+    expect(note).toContain("## Tools");
+    expect(note).toContain("url: https://github.com/cloudflare/security-audit-skill");
+    expect(note).not.toContain("npm:");
+    const [card] = scanNoteLinks(note).links.filter((link) => link.title === "security-audit");
+    expect(card?.url).toBe("https://github.com/cloudflare/security-audit-skill");
+    expect(card?.npm).toBeUndefined();
+    expect(card?.description).toBe(
+      "A coding-agent skill that audits a codebase and reviews each change in CI. Works with OpenCode, Claude Code, Codex, and Pi / oh-my-pi.",
+    );
+  });
+
   it("uses the repository name when the link text is the URL itself", () => {
     const { links } = scanNoteLinks(
       "[https://github.com/rebuy-de/aws-nuke](https://github.com/rebuy-de/aws-nuke)\n",
