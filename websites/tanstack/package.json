@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@content-collections/core": "0.15.3",
-    "@content-collections/vite": "0.3.1",
+    "@content-collections/vite": "0.3.2",
     "@playwright/test": "^1.58.2",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/react-router-devtools": "^1.161.1",
