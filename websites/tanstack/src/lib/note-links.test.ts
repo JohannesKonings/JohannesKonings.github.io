@@ -208,6 +208,25 @@ See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomme
     expect(card?.npm).toBe("https://www.npmjs.com/package/@ataraxy-labs/sem");
   });
 
+  it("lists TLA-ts under Tools on the AI tools note", () => {
+    const notePath = [
+      path.resolve(process.cwd(), "_notes/2026-12-18-ai-tools.md"),
+      path.resolve(process.cwd(), "../../_notes/2026-12-18-ai-tools.md"),
+    ].find((candidate) => existsSync(candidate));
+    if (!notePath) throw new Error("AI tools note was not found");
+    const note = readFileSync(notePath, "utf8");
+    expect(note).toContain("title: AI tools");
+    expect(note).toContain("Tools for and around coding agents.");
+    expect(note).toContain("## Tools");
+    const [card] = scanNoteLinks(note).links.filter((link) => link.title === "TLA-ts");
+    expect(card?.url).toBe("https://www.tla-ts.com/");
+    expect(card?.npm).toBe("https://www.npmjs.com/package/tla");
+    expect(card?.github).toBe("https://github.com/aidenybai/tla-ts");
+    expect(card?.description).toBe(
+      "Formally verify TypeScript with TLA+: `npx tla file.ts` transpiles your code to TLA+, checks every state, and shows the steps behind each violation. Research project by Aiden Bai.",
+    );
+  });
+
   it("lists MintKeep under Tools on the AWS helper note", () => {
     const notePath = [
       path.resolve(process.cwd(), "_notes/2020-08-03-aws-helper.md"),
