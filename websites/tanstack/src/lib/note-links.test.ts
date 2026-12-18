@@ -208,6 +208,25 @@ See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomme
     expect(card?.npm).toBe("https://www.npmjs.com/package/@ataraxy-labs/sem");
   });
 
+  it("lists MintKeep under Tools on the AWS helper note", () => {
+    const notePath = [
+      path.resolve(process.cwd(), "_notes/2020-08-03-aws-helper.md"),
+      path.resolve(process.cwd(), "../../_notes/2020-08-03-aws-helper.md"),
+    ].find((candidate) => existsSync(candidate));
+    if (!notePath) throw new Error("aws-helper note was not found");
+    const note = readFileSync(notePath, "utf8");
+    expect(note).toContain("## Tools");
+    expect(note).toContain("url: https://mintkeep.dev/");
+    expect(note).toContain("github: https://github.com/rehanvdm/mintkeep");
+    const [card] = scanNoteLinks(note).links.filter((link) => link.title === "MintKeep");
+    expect(card?.url).toBe("https://mintkeep.dev/");
+    expect(card?.github).toBe("https://github.com/rehanvdm/mintkeep");
+    expect(card?.npm).toBeUndefined();
+    expect(card?.description).toBe(
+      "Desktop app for AWS access: an encrypted vault for profiles, one-click console sign-in, and coding agents must ask for short-lived, scoped credentials. Free and open source.",
+    );
+  });
+
   it("lists security-audit under Tools on the agent skills note", () => {
     const notePath = [
       path.resolve(process.cwd(), "_notes/2026-12-10-agent-skills.md"),
