@@ -208,14 +208,15 @@ See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomme
     expect(card?.npm).toBe("https://www.npmjs.com/package/@ataraxy-labs/sem");
   });
 
-  it("lists TLA-ts under Tools on the web development tools note", () => {
+  it("lists TLA-ts under Tools on the AI tools note", () => {
     const notePath = [
-      path.resolve(process.cwd(), "_notes/2020-08-02-web-development-tools.md"),
-      path.resolve(process.cwd(), "../../_notes/2020-08-02-web-development-tools.md"),
+      path.resolve(process.cwd(), "_notes/2026-12-18-ai-tools.md"),
+      path.resolve(process.cwd(), "../../_notes/2026-12-18-ai-tools.md"),
     ].find((candidate) => existsSync(candidate));
-    if (!notePath) throw new Error("web development tools note was not found");
+    if (!notePath) throw new Error("AI tools note was not found");
     const note = readFileSync(notePath, "utf8");
-    expect(note).toContain("title: Web development tools");
+    expect(note).toContain("title: AI tools");
+    expect(note).toContain("Tools for and around coding agents.");
     expect(note).toContain("## Tools");
     const [card] = scanNoteLinks(note).links.filter((link) => link.title === "TLA-ts");
     expect(card?.url).toBe("https://www.tla-ts.com/");

@@ -46,13 +46,3 @@ tags:
 # misc
 
 https://socialsharepreview.com/
-
-## Tools
-
-```tool
-title: TLA-ts
-url: https://www.tla-ts.com/
-npm: https://www.npmjs.com/package/tla
-github: https://github.com/aidenybai/tla-ts
-description: Formally verify TypeScript with TLA+: `npx tla file.ts` transpiles your code to TLA+, checks every state, and shows the steps behind each violation. Research project by Aiden Bai.
-```
