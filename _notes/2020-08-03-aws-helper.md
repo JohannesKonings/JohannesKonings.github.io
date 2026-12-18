@@ -324,3 +324,12 @@ title: Underrated AWS tools
 url: https://www.linkedin.com/posts/theburningmonk_do-you-know-any-underrated-tools-for-building-activity-7214711026749968384-AMTp
 description: LinkedIn post by Yan Cui asking which AWS building tools are underrated, citing Cloud Custodian and cdk-nag.
 ```
+
+## Tools
+
+```tool
+title: MintKeep
+url: https://mintkeep.dev/
+github: https://github.com/rehanvdm/mintkeep
+description: Desktop app for AWS access: an encrypted vault for profiles, one-click console sign-in, and coding agents must ask for short-lived, scoped credentials. Free and open source.
+```
