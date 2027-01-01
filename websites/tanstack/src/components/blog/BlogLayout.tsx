@@ -58,7 +58,7 @@ export function BlogLayout({
             </a>
             <span className="text-gray-400 dark:text-gray-500">|</span>
             <p className="text-gray-600 dark:text-gray-400">
-              © 2026 Johannes Konings. All rights reserved.
+              © 2027 Johannes Konings. All rights reserved.
             </p>
           </div>
         </div>
