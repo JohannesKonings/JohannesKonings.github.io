@@ -264,6 +264,13 @@ See [the issue](https://github.com/coreybutler/nvm-windows/issues/321#issuecomme
     expect(card?.description).toBe(
       "A coding-agent skill that audits a codebase and reviews each change in CI. Works with OpenCode, Claude Code, Codex, and Pi / oh-my-pi.",
     );
+    const deslop = scanNoteLinks(note).links.find((link) => link.title === "Database Deslop");
+    expect(deslop?.url).toBe("https://dbdeslop.com/");
+    expect(deslop?.github).toBe("https://github.com/reylosql/database-deslop");
+    expect(deslop?.npm).toBeUndefined();
+    expect(deslop?.description).toBe(
+      "Coding-agent skill with 33 rules for schema modeling, transactions, and migrations, plus packs for ORMs like Drizzle and Prisma, drivers, and platforms. Audits diffs or a whole database layer. `npx skills add reylosql/database-deslop`",
+    );
   });
 
   it("uses the repository name when the link text is the URL itself", () => {
